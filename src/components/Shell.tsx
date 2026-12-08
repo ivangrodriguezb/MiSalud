@@ -1,0 +1,69 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Icon, type IconName } from "./Icon";
+import { supabaseConfigurado } from "@/lib/supabase";
+
+const TABS: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
+  { href: "/", label: "Inicio", icon: "inicio", match: (p) => p === "/" || p.startsWith("/notificaciones") || p.startsWith("/calendario") },
+  { href: "/citas", label: "Citas", icon: "cita", match: (p) => p.startsWith("/citas") },
+  { href: "/medicamentos", label: "Medicamentos", icon: "dosis", match: (p) => p.startsWith("/medicamentos") },
+  { href: "/mi-salud", label: "Mi salud", icon: "medicion", match: (p) => p.startsWith("/mi-salud") || p.startsWith("/historial") },
+  { href: "/perfil", label: "Perfil", icon: "perfil", match: (p) => p.startsWith("/perfil") || p.startsWith("/integraciones") },
+];
+
+export function Shell({ children, titulo, back, acciones, bare }: { children: React.ReactNode; titulo?: string; back?: string; acciones?: React.ReactNode; bare?: boolean }) {
+  const path = usePathname();
+  const router = useRouter();
+  if (bare) return <div className="bare">{children}</div>;
+  return (
+    <div className="app">
+      <aside className="side">
+        <Link href="/" className="marca"><span className="marca-ico"><Icon name="salud" /></span><b>Mi Salud</b></Link>
+        <nav aria-label="Principal">
+          {TABS.map((t) => (
+            <Link key={t.href} href={t.href} className={`side-link${t.match(path) ? " act" : ""}`}>
+              <Icon name={t.icon} size={20} />{t.label}
+            </Link>
+          ))}
+        </nav>
+        <Link href="/notificaciones" className="side-link"><Icon name="aviso" size={20} />Avisos</Link>
+      </aside>
+      <div className="main">
+        <header className="top">
+          {back ? (
+            <>
+              <button className="icon-btn" aria-label="Volver" onClick={() => (back === "-1" ? router.back() : router.push(back))}><Icon name="atras" size={20} /></button>
+              <h2>{titulo}</h2>
+            </>
+          ) : (
+            <>
+              <span className="marca-ico solo-movil"><Icon name="salud" /></span>
+              <h2>{titulo ?? "Mi Salud"}</h2>
+              <Link href="/notificaciones" className="chip-aviso"><Icon name="aviso" size={17} />Avisos</Link>
+            </>
+          )}
+        </header>
+        <main className="scroll"><div className="contenido">{children}</div></main>
+        {acciones && <div className="acciones"><div className="acciones-in">{acciones}</div></div>}
+        <nav className="tabs" aria-label="Principal">
+          {TABS.map((t) => (
+            <Link key={t.href} href={t.href} className={`tab${t.match(path) ? " act" : ""}`} aria-current={t.match(path) ? "page" : undefined}>
+              <Icon name={t.icon} /><span>{t.label}</span>
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+export function SinConfig() {
+  if (supabaseConfigurado()) return null;
+  return (
+    <div className="aviso aviso-rojo" style={{ margin: 16 }}>
+      <strong>Falta configurar Supabase</strong>
+      <span>Define NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY (ver README).</span>
+    </div>
+  );
+}

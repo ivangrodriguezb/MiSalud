@@ -1,0 +1,71 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Shell } from "./Shell";
+import { Btn, Campo, Titulo, Vacio, Aviso } from "./ui";
+import { getSupabase } from "@/lib/supabase";
+import { hoy } from "@/lib/format";
+import type { Cita } from "@/lib/agenda";
+
+const ESPECIALIDADES = ["Medicina familiar", "Medicina general", "Cardiología", "Oftalmología", "Dermatología", "Fisioterapia", "Pediatría", "Ginecología", "Otra"];
+const RECORDATORIOS = ["En el momento", "5 minutos antes", "15 minutos antes", "30 minutos antes", "1 día antes"];
+
+export function CitaForm({ inicial }: { inicial?: Cita }) {
+  const router = useRouter();
+  const [f, setF] = useState({
+    medico: inicial?.medico ?? "", especialidad: inicial?.especialidad ?? "Medicina familiar", institucion: inicial?.institucion ?? "",
+    direccion: inicial?.direccion ?? "", fecha: inicial?.fecha ?? hoy(), hora: inicial?.hora?.slice(0, 5) ?? "09:00", motivo: inicial?.motivo ?? "",
+    observaciones: inicial?.observaciones ?? "", estado: inicial?.estado ?? "programada", recordatorio: inicial?.recordatorio ?? "1 día antes",
+  });
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+
+  async function guardar(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setErr("");
+    const sb = getSupabase();
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return;
+    let documento_path: string | undefined;
+    if (archivo) {
+      documento_path = `${user.id}/${Date.now()}-${archivo.name.replace(/[^\w.\-]/g, "_")}`;
+      const up = await sb.storage.from("documentos").upload(documento_path, archivo);
+      if (up.error) { setErr("No se pudo subir el documento: " + up.error.message); setBusy(false); return; }
+    }
+    const fila = { ...f, ...(documento_path ? { documento_path } : {}) };
+    const res = inicial
+      ? await sb.from("citas").update(fila).eq("id", inicial.id).select().single()
+      : await sb.from("citas").insert({ ...fila, user_id: user.id }).select().single();
+    if (res.error) { setErr(res.error.message); setBusy(false); return; }
+    if (inicial) router.push(`/citas/${inicial.id}`);
+    else router.push(`/listo?tipo=cita&id=${res.data.id}`);
+  }
+
+  return (
+    <form onSubmit={guardar}>
+      <Shell titulo={inicial ? "Editar cita" : "Nueva cita"} back={inicial ? `/citas/${inicial.id}` : "/citas"}
+        acciones={<><Btn variant="neutro" href={inicial ? `/citas/${inicial.id}` : "/citas"}>Cancelar</Btn><Btn type="submit" disabled={busy}>{inicial ? "Guardar cambios" : "Guardar cita"}</Btn></>}>
+        <Titulo eyebrow="Citas médicas" titulo={inicial ? "Editar cita" : "Registrar cita"} texto="Completa los datos de la consulta." />
+        {err && <Aviso tono="rojo" titulo={err} />}
+        <div className="grupo form-grid">
+          <Campo label="Nombre del médico"><input value={f.medico} onChange={set("medico")} required placeholder="Dra. Irene Vidal" /></Campo>
+          <Campo label="Especialidad"><select value={f.especialidad} onChange={set("especialidad")}>{ESPECIALIDADES.map((x) => <option key={x}>{x}</option>)}</select></Campo>
+          <Campo label="Institución médica"><input value={f.institucion} onChange={set("institucion")} placeholder="Clínica Los Olivos" /></Campo>
+          <Campo label="Dirección"><input value={f.direccion} onChange={set("direccion")} /></Campo>
+          <Campo label="Fecha"><input type="date" value={f.fecha} onChange={set("fecha")} required /></Campo>
+          <Campo label="Hora"><input type="time" value={f.hora} onChange={set("hora")} required /></Campo>
+          <Campo label="Motivo de consulta"><input value={f.motivo} onChange={set("motivo")} placeholder="Revisión anual" /></Campo>
+          <Campo label="Observaciones"><input value={f.observaciones} onChange={set("observaciones")} /></Campo>
+          <Campo label="Estado"><select value={f.estado} onChange={set("estado")}>{["programada", "confirmada", "realizada", "cancelada"].map((x) => <option key={x} value={x}>{x[0].toUpperCase() + x.slice(1)}</option>)}</select></Campo>
+          <Campo label="Recordatorio"><select value={f.recordatorio} onChange={set("recordatorio")}>{RECORDATORIOS.map((x) => <option key={x}>{x}</option>)}</select></Campo>
+        </div>
+        <Vacio titulo={archivo ? archivo.name : "Sin documentos adjuntos"} texto={archivo ? "Se subirá al guardar." : "Puedes añadir una orden médica."} />
+        <label className="btn btn-secundario full" style={{ cursor: "pointer" }}>
+          Adjuntar documento
+          <input type="file" hidden accept="image/*,application/pdf" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+        </label>
+      </Shell>
+    </form>
+  );
+}
