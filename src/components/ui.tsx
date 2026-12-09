@@ -10,20 +10,22 @@ export function Btn({ variant = "principal", href, onClick, children, type = "bu
   return <button type={type} className={cls} onClick={onClick} disabled={disabled}>{inner}</button>;
 }
 
-export function Badge({ children, tono = "azul" }: { children: React.ReactNode; tono?: "azul" | "verde" | "rojo" | "gris" }) {
-  return <span className={`badge badge-${tono}`}>{tono === "verde" && <Icon name="confirmar" size={13} />}{children}</span>;
+type Tono = "azul" | "verde" | "rojo" | "gris" | "amarillo";
+export function Badge({ children, tono = "azul", check }: { children: React.ReactNode; tono?: Tono; check?: boolean }) {
+  return <span className={`badge badge-${tono}`}>{check && <Icon name="confirmar" size={13} />}{children}</span>;
 }
-export const tonoEstado = (e: string): "azul" | "verde" | "rojo" | "gris" => {
+export const tonoEstado = (e: string): Tono => {
   const s = e.toLowerCase();
   if (s.includes("confirmada") || s.includes("tomada") || s.includes("realizada")) return "verde";
   if (s.includes("omitida") || s.includes("cancelada")) return "rojo";
-  if (s.includes("pendiente") || s.includes("programada")) return "azul";
+  if (s.includes("pendiente")) return "amarillo";
   return "gris";
 };
+const conCheck = (e: string) => /confirmada|tomada/i.test(e);
 
-export function Titulo({ eyebrow, titulo, texto, accion }: { eyebrow?: string; titulo: string; texto?: string; accion?: React.ReactNode }) {
+export function Titulo({ eyebrow, titulo, texto, accion, principal }: { eyebrow?: string; titulo: string; texto?: string; accion?: React.ReactNode; principal?: boolean }) {
   return (
-    <div className="titulo">
+    <div className={`titulo${principal ? " titulo-principal" : ""}`}>
       <div>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1>{titulo}</h1>
@@ -62,11 +64,11 @@ export function Aviso({ titulo, texto, tono = "verde" }: { titulo: string; texto
   );
 }
 
-export function Fila({ href, titulo, sub, estado, children }: { href?: string; titulo: string; sub?: string; estado?: string; children?: React.ReactNode }) {
+export function Fila({ href, titulo, sub, estado, children, icono }: { href?: string; titulo: string; sub?: string; estado?: string; children?: React.ReactNode; icono?: IconName }) {
   const body = (
     <>
-      <div className="fila-t"><strong>{titulo}</strong>{sub && <span>{sub}</span>}</div>
-      {estado && <Badge tono={tonoEstado(estado)}>{estado}</Badge>}
+      {icono && <span className="fila-ico" aria-hidden="true"><Icon name={icono} size={20} /></span>}
+      <div className="fila-t"><strong>{titulo}</strong>{sub && <span>{sub}</span>}{estado && <span className="fila-estado"><Badge tono={tonoEstado(estado)} check={conCheck(estado)}>{estado}</Badge></span>}</div>
       {children}
       {href && <span className="chev"><Icon name="abrir" size={18} /></span>}
     </>
@@ -91,6 +93,15 @@ export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
   return <div className="cargando" role="status"><span className="spinner" aria-hidden="true" /><span>{texto}</span></div>;
 }
 export function ErrorMsg({ texto }: { texto: string }) { return <Aviso tono="rojo" titulo="No pudimos cargar tus datos" texto={texto} />; }
+
+export function BtnIcono({ icon, label, onClick, peligro }: { icon: IconName; label: string; onClick: () => void; peligro?: boolean }) {
+  return (
+    <button type="button" className={`btn-icono${peligro ? " peligro" : ""}`} aria-label={label} title={label}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClick(); }}>
+      <Icon name={icon} size={20} />
+    </button>
+  );
+}
 
 export function Modal({ abierto, titulo, texto, onCerrar, children }: { abierto: boolean; titulo: string; texto?: string; onCerrar: () => void; children?: React.ReactNode }) {
   if (!abierto) return null;

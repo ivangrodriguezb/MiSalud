@@ -2,7 +2,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Shell } from "@/components/Shell";
-import { Btn, Cargando, Fila, Modal, Seccion, Tarjeta } from "@/components/ui";
+import { Btn, BtnIcono, Cargando, Fila, Modal, Seccion, Tarjeta } from "@/components/ui";
 import { useAgendaData } from "@/lib/hooks";
 import { dosisDelDia } from "@/lib/agenda";
 import { getSupabase } from "@/lib/supabase";
@@ -16,6 +16,7 @@ export default function Detalle() {
   const { data, recargar } = useAgendaData();
   const [omitir, setOmitir] = useState<string | null>(null);
   const [borrar, setBorrar] = useState(false);
+  const [borrarDef, setBorrarDef] = useState(false);
   const med = data?.meds.find((m) => m.id === id);
   if (!data || !med) return <Shell titulo="Detalle de medicamento" back="/medicamentos"><Cargando /></Shell>;
   const dosis = dosisDelDia([med], data.tomas, hoy());
@@ -27,6 +28,8 @@ export default function Detalle() {
     await sb.from("tomas").upsert({ user_id: user.id, perfil_id: perfilActivoId, medicamento_id: id, fecha: hoy(), hora, estado, registrada_en: new Date().toISOString() }, { onConflict: "medicamento_id,fecha,hora" });
     if (estado === "tomada") router.push(`/listo?tipo=dosis&id=${id}&hora=${hora}`); else { setOmitir(null); recargar(); }
   }
+  async function deshacer(hora: string) { await getSupabase().from("tomas").delete().eq("medicamento_id", id).eq("fecha", hoy()).eq("hora", hora).eq("perfil_id", perfilActivoId); recargar(); }
+  async function eliminarDefinitivo() { await getSupabase().from("medicamentos").delete().eq("id", id).eq("perfil_id", perfilActivoId); router.replace("/medicamentos"); }
   async function eliminar() { await getSupabase().from("medicamentos").update({ activo: false }).eq("id", id).eq("perfil_id", perfilActivoId); router.replace("/medicamentos"); }
 
   return (
@@ -40,11 +43,14 @@ export default function Detalle() {
       </Tarjeta>
       {pend && <><Btn full icon="confirmar" onClick={() => marcar(pend.hora, "tomada")}>Marcar como tomada</Btn><Btn full variant="neutro" onClick={() => setOmitir(pend.hora)}>Registrar como omitida</Btn></>}
       <Seccion titulo="Historial de administración"><div className="lista">
-        {dosis.map((d) => <Fila key={d.key} titulo={`${d.hora} · Dosis ${d.hora < "12:00" ? "de la mañana" : "de la noche"}`} sub={`${med.nombre} · ${med.dosis} ${med.unidad}`} estado={d.estado === "tomada" ? "Tomada" : d.estado === "omitida" ? "Omitida" : "Pendiente"} />)}
+        {dosis.map((d) => <Fila key={d.key} icono="dosis" titulo={`${d.hora} · Dosis ${d.hora < "12:00" ? "de la mañana" : d.hora < "18:00" ? "de la tarde" : "de la noche"}`} sub={`${med.nombre} · ${med.dosis} ${med.unidad}`} estado={d.estado === "tomada" ? "Tomada" : d.estado === "omitida" ? "Omitida" : "Pendiente"}>{d.estado !== "pendiente" && <BtnIcono icon="deshacer" label="Deshacer: volver a pendiente" onClick={() => deshacer(d.hora)} />}</Fila>)}
       </div></Seccion>
-      <Btn full variant="peligro" onClick={() => setBorrar(true)}>Archivar tratamiento</Btn>
+      <div className="grupo grid2"><Btn full variant="secundario" onClick={() => setBorrar(true)}>Archivar tratamiento</Btn><Btn full variant="peligro" icon="basura" onClick={() => setBorrarDef(true)}>Eliminar definitivamente</Btn></div>
       <Modal abierto={!!omitir} titulo="¿Omitir esta dosis?" texto="Quedará registrada como omitida. Consulta a tu profesional de salud si tienes dudas." onCerrar={() => setOmitir(null)}>
         <Btn variant="peligro" full onClick={() => omitir && marcar(omitir, "omitida")}>Registrar como omitida</Btn><Btn variant="neutro" full onClick={() => setOmitir(null)}>Cancelar</Btn>
+      </Modal>
+      <Modal abierto={borrarDef} titulo="¿Eliminar este medicamento?" texto="Se borrará el tratamiento y todo su historial de tomas. Esta acción no se puede deshacer. Si solo lo dejaste de tomar, mejor archívalo." onCerrar={() => setBorrarDef(false)}>
+        <Btn variant="peligro" full icon="basura" onClick={eliminarDefinitivo}>Sí, eliminar todo</Btn><Btn variant="neutro" full onClick={() => setBorrarDef(false)}>Cancelar</Btn>
       </Modal>
       <Modal abierto={borrar} titulo="¿Archivar tratamiento?" texto="Dejará de aparecer en tus tomas. El historial se conserva." onCerrar={() => setBorrar(false)}>
         <Btn variant="peligro" full onClick={eliminar}>Archivar</Btn><Btn variant="neutro" full onClick={() => setBorrar(false)}>Cancelar</Btn>

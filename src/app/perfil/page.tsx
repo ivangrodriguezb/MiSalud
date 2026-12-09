@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Shell } from "@/components/Shell";
-import { Btn, Cargando, Fila, Seccion, Tarjeta, Vacio } from "@/components/ui";
+import { Btn, Cargando, Fila, Seccion, Tarjeta, Titulo, Vacio } from "@/components/ui";
 import { useLoad } from "@/lib/hooks";
 import { getSupabase } from "@/lib/supabase";
 import { edad } from "@/lib/format";
@@ -22,6 +22,7 @@ export default function Perfil() {
   }
   return (
     <Shell titulo="Perfil">
+      <Titulo eyebrow="Tu espacio" titulo="Perfil y configuración" texto="Gestiona tus datos y los perfiles de tu familia." />
       {loading && <Cargando texto="Preparando tus perfiles…" />}
       {!loading && error && <Vacio titulo="No pudimos cargar tus perfiles" texto={error} icono="aviso" />}
       {!loading && !error && !perfilActivo && perfiles.length === 0 && (
@@ -37,15 +38,15 @@ export default function Perfil() {
         <Btn variant="secundario" href={`/perfil/familia/${perfilActivo.id}`}>Editar este perfil</Btn>
       </Tarjeta>}
       <Seccion titulo="Familia" accion={<Btn variant="neutro" href="/perfil/familia/nueva" icon="anadir">Añadir</Btn>}>
-        <div className="lista">{fam.data?.map((f) => <Fila key={f.id} href={`/perfil/familia/${f.id}`} titulo={f.nombre} sub={f.es_titular ? "Titular de la cuenta" : f.parentesco ?? "Familiar"} />)}</div>
+        <div className="lista">{fam.data?.map((f) => <Fila key={f.id} icono="perfil" href={`/perfil/familia/${f.id}`} titulo={f.nombre} sub={f.es_titular ? "Titular de la cuenta" : f.parentesco ?? "Familiar"} />)}</div>
       </Seccion>
       <Seccion titulo="Ajustes"><div className="lista">
-        <Fila href="/perfil/preferencias" titulo="Preferencias" sub="Anticipación de recordatorios" />
-        <Fila href="/perfil/notificaciones" titulo="Notificaciones" sub="Push, correo, antelación y horario de silencio" />
-        <Fila href="/perfil/accesibilidad" titulo="Accesibilidad" sub="Texto grande, contraste, movimiento" />
-        <Fila href="/perfil/privacidad" titulo="Privacidad y datos" sub="Exportar o eliminar tu cuenta" />
-        <Fila href="/integraciones/google" titulo="Calendario del celular" sub="Google Calendar, iPhone u Outlook" />
-        <Fila href="/historial" titulo="Historial médico" sub="Antecedentes y consultas" />
+        <Fila icono="cita" href="/perfil/preferencias" titulo="Preferencias" sub="Anticipación de recordatorios" />
+        <Fila icono="aviso" href="/perfil/notificaciones" titulo="Preferencias de notificaciones" sub="Avisos en el celular, horarios y silencio" />
+        <Fila icono="texto" href="/perfil/accesibilidad" titulo="Accesibilidad" sub="Tamaño de texto, contraste y movimiento" />
+        <Fila icono="seguridad" href="/perfil/privacidad" titulo="Privacidad y datos" sub="Exportar o eliminar tu cuenta" />
+        <Fila icono="cita" href="/integraciones/google" titulo="Calendario del celular" sub="Google Calendar, iPhone u Outlook" />
+        <Fila icono="documento" href="/historial" titulo="Historial médico" sub="Antecedentes y consultas" />
       </div></Seccion>
       <Btn variant="neutro" full onClick={salir} disabled={cerrando}>{cerrando ? "Cerrando sesión…" : "Cerrar sesión"}</Btn>
     </Shell>

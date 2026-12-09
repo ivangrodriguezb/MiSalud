@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 import { Shell } from "@/components/Shell";
 import { Btn, Cargando, ErrorMsg, Fila, Titulo, Vacio } from "@/components/ui";
 import { useAgendaData } from "@/lib/hooks";
@@ -41,16 +42,16 @@ export default function Calendario() {
   const semana = semanaDe(sel);
 
   return (
-    <Shell titulo="Calendario" back="/">
+    <Shell titulo="Calendario" back="/app">
       <Titulo eyebrow="Agenda" titulo={vista === "mes" ? `${cap(mesLargo(d.getMonth()))} ${d.getFullYear()}` : encabezadoDia(sel).toLowerCase().replace(/^./, (c) => c.toUpperCase())} />
       <div className="nav-cal">
         <div className="seg">
           {(["mes", "semana", "dia"] as const).map((v) => <button key={v} className={vista === v ? "on" : ""} onClick={() => setVista(v)}>{cap(v === "dia" ? "día" : v)}</button>)}
         </div>
         <div className="seg">
-          <button onClick={() => mover(-1)} aria-label="Anterior">‹</button>
+          <button onClick={() => mover(-1)} aria-label="Anterior"><Icon name="atras" size={18} /></button>
           <button onClick={() => setSel(hoy())}>Hoy</button>
-          <button onClick={() => mover(1)} aria-label="Siguiente">›</button>
+          <button onClick={() => mover(1)} aria-label="Siguiente"><Icon name="abrir" size={18} /></button>
         </div>
       </div>
       {loading && <Cargando />}{error && <ErrorMsg texto={error} />}
@@ -62,7 +63,7 @@ export default function Calendario() {
 
       <h2 style={{ fontSize: 19 }}>{encabezadoDia(sel)}</h2>
       <div className="lista">
-        {dia.map((x) => <Fila key={x.key} href={x.href} titulo={`${x.hora ? x.hora + " · " : ""}${x.titulo}`} sub={x.sub} estado={x.estado || x.tipo} />)}
+        {dia.map((x) => <Fila key={x.key} icono={x.tipo === "Medicamento" ? "dosis" : x.tipo === "Cita" ? "cita" : "aviso"} href={x.href} titulo={`${x.hora ? x.hora + " · " : ""}${x.titulo}`} sub={x.sub} estado={x.estado || x.tipo} />)}
         {data && !dia.length && <Vacio titulo="Sin eventos este día" icono="cita" />}
       </div>
       <div className="grupo grid2"><Btn href="/citas/nueva" icon="anadir">Nueva cita</Btn><Btn variant="secundario" href="/integraciones/google" icon="cita">Pasar a mi calendario</Btn></div>

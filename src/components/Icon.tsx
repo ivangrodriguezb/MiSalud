@@ -27,6 +27,8 @@ const P: Record<string, React.ReactNode> = {
   derecha: <><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>,
   destello: <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" />,
   alerta: <><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></>,
+  basura: <><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M10 11v6M14 11v6" /></>,
+  deshacer: <><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></>,
   grafica: <><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" /></>,
 };
 export type IconName = keyof typeof P;

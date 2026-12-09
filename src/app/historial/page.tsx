@@ -54,8 +54,8 @@ export default function Historial() {
     <Shell titulo="Historial médico" back="/mi-salud">
       <Titulo eyebrow="Resumen clínico" titulo="Historial médico" texto="Información que has registrado. No sustituye tu historia clínica oficial." accion={<Btn variant="secundario" onClick={() => setModal(true)}>Exportar</Btn>} />
       <Tarjeta><strong>Alergias</strong><span className="sub">{p?.alergias || "Sin registrar"}</span><strong>Condiciones</strong><span className="sub">{p?.condiciones || "Sin registrar"}</span><strong>Cirugías</strong><span className="sub">{p?.cirugias || "Sin registrar"}</span></Tarjeta>
-      <Seccion titulo="Consultas"><div className="lista">{data.c.map((c) => <Fila key={c.id} href={`/citas/${c.id}`} titulo={c.motivo || "Cita médica"} sub={`${fechaCorta(c.fecha)} · ${c.medico}`} estado={estadoCita[c.estado]} />)}</div></Seccion>
-      <Seccion titulo="Tratamientos"><div className="lista">{data.m.map((m) => <Fila key={m.id} href={`/medicamentos/${m.id}`} titulo={`${m.nombre} · ${m.dosis ?? ""} ${m.unidad}`} sub={m.activo ? "Activo" : "Archivado"} />)}</div></Seccion>
+      <Seccion titulo="Consultas"><div className="lista">{data.c.map((c) => <Fila key={c.id} icono="cita" href={`/citas/${c.id}`} titulo={c.motivo || "Cita médica"} sub={`${fechaCorta(c.fecha)} · ${c.medico}`} estado={estadoCita[c.estado]} />)}</div></Seccion>
+      <Seccion titulo="Tratamientos"><div className="lista">{data.m.map((m) => <Fila key={m.id} icono="dosis" href={`/medicamentos/${m.id}`} titulo={`${m.nombre} · ${m.dosis ?? ""} ${m.unidad}`} sub={m.activo ? "Activo" : "Archivado"} />)}</div></Seccion>
       <Modal abierto={modal} titulo="Exportar historial" texto="Por seguridad, confirma tu identidad con tu contraseña. Se descargará un archivo con tus datos." onCerrar={() => setModal(false)}>
         <Campo label="Contraseña"><input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="current-password" /></Campo>
         {msg && <Aviso tono="rojo" titulo={msg} />}

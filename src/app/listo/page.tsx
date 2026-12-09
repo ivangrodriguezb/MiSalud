@@ -50,7 +50,7 @@ function Contenido() {
   const c = cfg[tipo];
   if (!c) return null;
   return (
-    <Shell titulo={c.t} back="/">
+    <Shell titulo={c.t} back="/app">
       <p className="eyebrow">{c.eyebrow}</p>
       <h1 style={{ fontSize: 30 }}>{c.titulo}</h1>
       <Aviso titulo={c.ok} texto={c.texto} />
