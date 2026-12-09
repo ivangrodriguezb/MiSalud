@@ -23,7 +23,7 @@ export default function Perfil() {
   return (
     <Shell titulo="Perfil">
       {loading && <Cargando texto="Preparando tus perfiles…" />}
-      {!loading && error && <Vacio titulo="No pudimos cargar tus perfiles" texto="Comprueba tu conexión e inicia sesión nuevamente." icono="aviso" />}
+      {!loading && error && <Vacio titulo="No pudimos cargar tus perfiles" texto={error} icono="aviso" />}
       {!loading && !error && !perfilActivo && perfiles.length === 0 && (
         <Tarjeta className="azul">
           <Vacio titulo="Aún no tienes perfiles" texto="Añade tu perfil familiar titular para empezar a organizar citas, medicamentos y mediciones." icono="perfil" />

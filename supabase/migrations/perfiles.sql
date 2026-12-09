@@ -37,6 +37,34 @@ create unique index if not exists perfiles_familiares_un_titular_idx
 create index if not exists perfiles_familiares_user_id_idx
   on public.perfiles_familiares (user_id, id);
 
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, nombre, email)
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data ->> 'nombre', ''), split_part(coalesce(new.email, ''), '@', 1)),
+    new.email
+  )
+  on conflict (id) do nothing;
+  insert into public.preferencias (user_id) values (new.id) on conflict do nothing;
+  insert into public.integraciones_google (user_id) values (new.id) on conflict do nothing;
+  insert into public.perfiles_familiares (user_id, nombre, parentesco, es_titular)
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data ->> 'nombre', ''), split_part(coalesce(new.email, ''), '@', 1)),
+    'Titular',
+    true
+  )
+  on conflict (user_id) where es_titular do nothing;
+  return new;
+end
+$$;
+
 alter table public.perfiles_familiares enable row level security;
 alter table public.citas enable row level security;
 alter table public.medicamentos enable row level security;
@@ -136,7 +164,6 @@ create policy citas_propietario on public.citas for all to authenticated
     select 1 from public.perfiles_familiares f
     where f.id = citas.perfil_id and f.user_id = (select auth.uid())
   ));
-
 drop policy if exists medicamentos_propietario on public.medicamentos;
 create policy medicamentos_propietario on public.medicamentos for all to authenticated
   using (user_id = (select auth.uid()) and exists (
@@ -197,71 +224,3 @@ create policy notificaciones_propietario on public.notificaciones for all to aut
     select 1 from public.perfiles_familiares f
     where f.id = notificaciones.perfil_id and f.user_id = (select auth.uid())
   ));
-
-drop function if exists public.cargar_datos_ejemplo();
-create or replace function public.cargar_datos_ejemplo(p_perfil_id uuid default null)
-returns void
-language plpgsql
-security invoker
-set search_path = public
-as $$
-declare
-  uid uuid := auth.uid();
-  perfil uuid;
-  med uuid;
-  hoy date := current_date;
-begin
-  if uid is null then raise exception 'Sin sesión'; end if;
-  select f.id into perfil
-  from public.perfiles_familiares f
-  where f.user_id = uid
-    and f.id = coalesce(p_perfil_id, (
-      select titular.id from public.perfiles_familiares titular
-      where titular.user_id = uid and titular.es_titular
-    ));
-  if perfil is null then raise exception 'Perfil no válido'; end if;
-  if exists (select 1 from public.citas where user_id = uid and perfil_id = perfil) then return; end if;
-
-  update public.perfiles_familiares set
-    fecha_nacimiento = coalesce(fecha_nacimiento, date '1964-03-14'),
-    grupo_sanguineo = coalesce(grupo_sanguineo, 'O+'),
-    contacto_emergencia = coalesce(contacto_emergencia, 'Ana Martín · +57 300 000 0126'),
-    alergias = coalesce(alergias, 'Penicilina · antecedentes familiares registrados'),
-    condiciones = coalesce(condiciones, 'Hipertensión registrada')
-  where id = perfil and user_id = uid;
-
-  insert into public.citas (user_id, perfil_id, medico, especialidad, institucion, direccion, fecha, hora, motivo, estado) values
-   (uid,perfil,'Dra. Lucía Ramos','Cardiología','Hospital Central','Av. Salud 10', hoy,'16:30','Control de cardiología','confirmada'),
-   (uid,perfil,'Dr. Pablo Navas','Oftalmología','Clínica Alameda','Calle Alameda 5', hoy+8,'09:00','Revisión oftalmológica','programada'),
-   (uid,perfil,'Dr. Mateo Pérez','Medicina general','Centro de Salud Norte','Calle Norte 3', hoy-19,'11:00','Revisión general','realizada'),
-   (uid,perfil,'Fisioterapia Activa','Fisioterapia',null,null, hoy-27,'10:30','Control de fisioterapia','cancelada');
-
-  insert into public.medicamentos (user_id, perfil_id, nombre, dosis, unidad, frecuencia, horarios, fecha_inicio, medico, cantidad, instrucciones)
-  values (uid,perfil,'Medicamento de ejemplo',50,'mg','Diaria · 2 dosis','{08:00,20:00}', hoy-60,'Dra. Lucía Ramos',18,'Seguir indicación médica')
-  returning id into med;
-
-  insert into public.tomas (user_id, perfil_id, medicamento_id, fecha, hora, estado, registrada_en)
-  values (uid, perfil, med, hoy, '08:00', 'tomada', now());
-
-  insert into public.mediciones (user_id, perfil_id, tipo, sistolica, diastolica, medido_en) values
-   (uid,perfil,'presion',130,84, (hoy-13)::timestamp + time '09:05'),
-   (uid,perfil,'presion',128,82, (hoy-10)::timestamp + time '09:00'),
-   (uid,perfil,'presion',127,83, (hoy-4)::timestamp + time '08:55'),
-   (uid,perfil,'presion',124,80, (hoy-1)::timestamp + time '09:10');
-  insert into public.mediciones (user_id, perfil_id, tipo, valor, unidad, medido_en) values
-   (uid,perfil,'glucosa',94,'mg/dL',(hoy-2)::timestamp + time '08:00'),
-   (uid,perfil,'peso',67.4,'kg',(hoy-2)::timestamp + time '07:30'),
-   (uid,perfil,'saturacion',98,'%',(hoy-3)::timestamp + time '10:00');
-
-  insert into public.eventos (user_id, perfil_id, titulo, detalle, tipo, fecha, hora) values
-   (uid,perfil,'Preparar resultados','Recordatorio personal','Recordatorio', hoy,'18:00'),
-   (uid,perfil,'Examen de laboratorio','Análisis de sangre','Examen', hoy+3,'08:00'),
-   (uid,perfil,'Control de tensión','Seguimiento mensual','Control', hoy+14,'09:00');
-
-  insert into public.notificaciones (user_id, perfil_id, titulo, detalle, enlace, leida, programada_para) values
-   (uid,perfil,'Es hora de tu recordatorio en Mi Salud',null,'/medicamentos',false, now()),
-   (uid,perfil,'Tienes un recordatorio próximo en Mi Salud',null,'/citas',true, now() - interval '1 hour');
-end
-$$;
-revoke all on function public.cargar_datos_ejemplo(uuid) from public, anon;
-grant execute on function public.cargar_datos_ejemplo(uuid) to authenticated;

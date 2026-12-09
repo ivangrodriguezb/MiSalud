@@ -52,7 +52,15 @@ export function PerfilActivoProvider({ children }: { children: React.ReactNode }
         .select("id,nombre,parentesco,es_titular,fecha_nacimiento,grupo_sanguineo,alergias,condiciones,cirugias,contacto_emergencia")
         .order("es_titular", { ascending: false })
         .order("created_at");
-      if (profilesError) throw profilesError;
+      if (profilesError) {
+        if (["42P01", "42703", "PGRST204"].includes(profilesError.code)) {
+          throw new Error("Falta actualizar la base de datos. En Supabase ejecuta el archivo supabase/migrations/perfiles.sql desde SQL Editor.");
+        }
+        if (profilesError.code === "42501") {
+          throw new Error("Supabase no permitió consultar tus perfiles. Revisa las políticas de acceso ejecutando las migraciones de seguridad.");
+        }
+        throw new Error(profilesError.message);
+      }
       const ownedProfiles = (data ?? []) as PerfilFamiliar[];
       setPerfiles(ownedProfiles);
 
@@ -74,7 +82,12 @@ export function PerfilActivoProvider({ children }: { children: React.ReactNode }
         }
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudieron cargar los perfiles.");
+      const message = cause instanceof Error
+        ? cause.message
+        : cause && typeof cause === "object" && "message" in cause && typeof cause.message === "string"
+          ? cause.message
+          : "No se pudieron cargar los perfiles. Inténtalo de nuevo.";
+      setError(message);
     } finally {
       setLoading(false);
     }

@@ -7,10 +7,11 @@ La página pública en `/` presenta el servicio. La aplicación con cuenta está
 
 ## 1. Supabase
 1. Crea un proyecto en https://supabase.com.
-2. **SQL Editor → New query**: pega todo `supabase/schema.sql` y ejecuta (crea tablas, RLS, bucket privado `documentos` y datos de ejemplo).
-3. **Authentication → Providers → Email** habilitado. (Para probar rápido, desactiva "Confirm email"; en producción déjalo activo.)
-4. **Authentication → URL Configuration**: añade tu URL de Vercel en *Site URL* y *Redirect URLs*.
-5. **Project Settings → API**: copia `Project URL`, `anon public` y `service_role`.
+2. **SQL Editor → New query**: pega y ejecuta `supabase/schema.sql`.
+3. Ejecuta en el SQL Editor, en este orden, el contenido de `supabase/migrations/perfiles.sql`, `supabase/migrations/notificaciones.sql`, `supabase/migrations/seguridad.sql` y `supabase/migrations/retirar_datos_ejemplo.sql`.
+4. **Authentication → Providers → Email** habilitado. (Para probar rápido, desactiva "Confirm email"; en producción déjalo activo.)
+5. **Authentication → URL Configuration**: añade tu URL de Vercel en *Site URL* y *Redirect URLs*.
+6. **Project Settings → API**: copia `Project URL`, `anon public` y `service_role`.
 
 ### Confirmación de correo con diseño propio
 En **Authentication → Email Templates → Confirm signup**, usa una plantilla HTML en español que incluya el botón `{{ .ConfirmationURL }}` y conserve los colores y el nombre de Mi Salud.
@@ -25,7 +26,7 @@ cp .env.example .env.local   # rellena las 3 variables
 npm install
 npm run dev                  # http://localhost:3000
 ```
-Crea una cuenta y pulsa **"Cargar datos de ejemplo"** en Inicio.
+Crea una cuenta; el perfil titular se genera automáticamente. Registra citas y mediciones desde la aplicación.
 
 ## 3. GitHub
 ```bash

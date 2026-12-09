@@ -4,7 +4,7 @@
   --azul-c:#edf5e1; --borde:#d5e0cd; --tinta:#14261a; --tinta2:#4e6152; --rojo-bg:#fcebec; --rojo:#8d2635;
   --fs:1;
 }
-*{box-sizing:border-box} html,body{height:100%;margin:0}
+*{box-sizing:border-box} html,body{height:100%;margin:0;touch-action:manipulation}
 body{font-family:"Inter Variable",Inter,system-ui,sans-serif;background:var(--bruma);color:var(--tinta);font-size:calc(15px*var(--fs));-webkit-font-smoothing:antialiased}
 html[data-texto="grande"]{--fs:1.18}
 html[data-contraste="alto"]{--tinta2:#14261a;--borde:#5d7560;--accion:#1f4010}

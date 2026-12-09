@@ -128,5 +128,3 @@ $$;
 -- Estas funciones se invocan como triggers o como usuario autenticado; no son API pública.
 revoke execute on function public.set_updated_at() from public, anon, authenticated;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
-revoke execute on function public.cargar_datos_ejemplo() from public, anon;
-grant execute on function public.cargar_datos_ejemplo() to authenticated;
