@@ -982,3 +982,15 @@ html[data-tema="oscuro"] .sos-fila:hover{background:#1f2c18}
 .lx-header.menu-abierto{background:#f8fbf1;box-shadow:0 1px 0 var(--borde)}
 .lx-header.menu-abierto .landing-brand{color:var(--oceano)!important}
 .lx-header.menu-abierto .lx-burger span{background:var(--oceano)!important}
+
+/* Página pública para recordatorios compartidos */
+.comp{min-height:100dvh;background:linear-gradient(160deg,#133d31 0%,#205d48 55%,#faf8f2 55%);padding:24px 16px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;font-family:"Manrope Variable",system-ui,sans-serif}
+.comp-marca{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:20px;text-decoration:none}
+.comp-card{width:100%;max-width:480px;background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 50px #0f2e2533;display:flex;flex-direction:column;gap:12px}
+.comp-card h1{font-size:26px;line-height:1.2;color:#133d31;margin:0}
+.comp-card h2{font-size:18px;color:#133d31;margin:8px 0 0}
+.comp-tag{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;background:#acf52f;color:#133d31;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;margin:0}
+.comp-datos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.comp-datos li{display:flex;gap:10px;align-items:flex-start;font-size:17px;color:#1f2d26}
+.comp-datos svg{flex:none;margin-top:2px;color:#205d48}
+.comp-pie{width:100%;max-width:480px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;color:#3f5446}

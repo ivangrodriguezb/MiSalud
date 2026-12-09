@@ -9,11 +9,13 @@ import { getSupabase } from "@/lib/supabase";
 import { cuando, estadoCita } from "@/lib/format";
 import type { Cita } from "@/lib/agenda";
 import { usePerfilActivo } from "@/lib/active-profile";
+import { CompartirRecordatorio } from "@/components/CompartirRecordatorio";
+import { desdeCita } from "@/lib/compartir";
 
 export default function Detalle() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { perfilActivoId } = usePerfilActivo();
+  const { perfilActivoId, perfilActivo } = usePerfilActivo();
   const [modal, setModal] = useState(false);
   const { data: c, recargar } = useLoad(async (sb) => {
     if (!perfilActivoId) return null;
@@ -42,6 +44,7 @@ export default function Detalle() {
         {c.documento_path && <Btn variant="secundario" icon="documento" onClick={verDoc}>Ver documento adjunto</Btn>}
       </Tarjeta>
       {c.estado === "programada" && <Btn variant="neutro" full onClick={confirmar} icon="confirmar">Confirmar asistencia</Btn>}
+      <CompartirRecordatorio rec={desdeCita(c, perfilActivo?.nombre)} />
       <a className="btn btn-secundario full" href={enlaceGoogleCalendar(c)} target="_blank" rel="noopener noreferrer">Agregar a Google Calendar</a>
       <Btn variant="neutro" full icon="cita" onClick={() => descargarIcs([c], "cita-mi-salud.ics")}>Descargar para iPhone u Outlook</Btn>
       <Btn variant="secundario" full href={`/citas/${id}/editar`}>Editar o reprogramar</Btn>

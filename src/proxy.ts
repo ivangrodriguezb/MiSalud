@@ -6,7 +6,7 @@ export async function proxy(request: NextRequest) {
   const isLogin = pathname.startsWith("/login");
   const isPublic = pathname === "/"
     || isLogin
-    || ["/privacidad", "/terminos", "/datos", "/ayuda", "/recuperar", "/restablecer", "/manifest.webmanifest", "/sw.js", "/api/auditoria/login", "/api/auth/login", "/api/auth/registro", "/api/auth/recuperar", "/api/auth/restablecer", "/api/cron/recordatorios", "/api/notificaciones/cancelar"].includes(pathname)
+    || ["/privacidad", "/terminos", "/datos", "/ayuda", "/recuperar", "/restablecer", "/manifest.webmanifest", "/sw.js", "/api/auditoria/login", "/api/auth/login", "/api/auth/registro", "/api/auth/recuperar", "/api/auth/restablecer", "/api/cron/recordatorios", "/api/notificaciones/cancelar", "/compartir", "/api/ics"].includes(pathname)
     || pathname.startsWith("/icons/");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

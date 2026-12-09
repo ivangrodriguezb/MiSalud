@@ -9,11 +9,13 @@ import { getSupabase } from "@/lib/supabase";
 import { hoy } from "@/lib/format";
 import { diasRestantes } from "@/lib/salud-utils";
 import { usePerfilActivo } from "@/lib/active-profile";
+import { CompartirRecordatorio } from "@/components/CompartirRecordatorio";
+import { desdeMedicamento } from "@/lib/compartir";
 
 export default function Detalle() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { perfilActivoId } = usePerfilActivo();
+  const { perfilActivoId, perfilActivo } = usePerfilActivo();
   const { data, recargar } = useAgendaData();
   const [omitir, setOmitir] = useState<string | null>(null);
   const [borrar, setBorrar] = useState(false);
@@ -54,6 +56,7 @@ export default function Detalle() {
         {pend && <p style={{ fontWeight: 700 }}>{pend.hora} · Pendiente</p>}
       </Tarjeta>
       {pend && <><Btn full icon="confirmar" onClick={() => marcar(pend.hora, "tomada")}>Marcar como tomada</Btn><Btn full variant="neutro" onClick={() => setOmitir(pend.hora)}>Registrar como omitida</Btn></>}
+      {med.activo && (med.horarios ?? []).length > 0 && <CompartirRecordatorio rec={desdeMedicamento(med, perfilActivo?.nombre)} />}
       <Seccion titulo="Historial de administración"><div className="lista">
         {dosis.map((d) => <Fila key={d.key} icono="dosis" titulo={`${d.hora} · Dosis ${d.hora < "12:00" ? "de la mañana" : d.hora < "18:00" ? "de la tarde" : "de la noche"}`} sub={`${med.nombre} · ${med.dosis} ${med.unidad}`} estado={d.estado === "tomada" ? "Tomada" : d.estado === "omitida" ? "Omitida" : "Pendiente"}>{d.estado !== "pendiente" && <BtnIcono icon="deshacer" label="Deshacer: volver a pendiente" onClick={() => deshacer(d.hora)} />}</Fila>)}
       </div></Seccion>
