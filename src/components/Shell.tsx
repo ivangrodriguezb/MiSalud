@@ -3,9 +3,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "./Icon";
 import { supabaseConfigurado } from "@/lib/supabase";
+import { usePerfilActivo } from "@/lib/active-profile";
 
 const TABS: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
-  { href: "/", label: "Inicio", icon: "inicio", match: (p) => p === "/" || p.startsWith("/notificaciones") || p.startsWith("/calendario") },
+  { href: "/app", label: "Inicio", icon: "inicio", match: (p) => p === "/app" || p.startsWith("/notificaciones") || p.startsWith("/calendario") },
   { href: "/citas", label: "Citas", icon: "cita", match: (p) => p.startsWith("/citas") },
   { href: "/medicamentos", label: "Medicamentos", icon: "dosis", match: (p) => p.startsWith("/medicamentos") },
   { href: "/mi-salud", label: "Mi salud", icon: "medicion", match: (p) => p.startsWith("/mi-salud") || p.startsWith("/historial") },
@@ -15,11 +16,12 @@ const TABS: { href: string; label: string; icon: IconName; match: (p: string) =>
 export function Shell({ children, titulo, back, acciones, bare }: { children: React.ReactNode; titulo?: string; back?: string; acciones?: React.ReactNode; bare?: boolean }) {
   const path = usePathname();
   const router = useRouter();
+  const { perfiles, perfilActivoId, seleccionarPerfil } = usePerfilActivo();
   if (bare) return <div className="bare">{children}</div>;
   return (
     <div className="app">
       <aside className="side">
-        <Link href="/" className="marca"><span className="marca-ico"><Icon name="salud" /></span><b>Mi Salud</b></Link>
+        <Link href="/app" className="marca"><span className="marca-ico"><Icon name="salud" /></span><b>Mi Salud</b></Link>
         <nav aria-label="Principal">
           {TABS.map((t) => (
             <Link key={t.href} href={t.href} className={`side-link${t.match(path) ? " act" : ""}`}>
@@ -35,11 +37,21 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
             <>
               <button className="icon-btn" aria-label="Volver" onClick={() => (back === "-1" ? router.back() : router.push(back))}><Icon name="atras" size={20} /></button>
               <h2>{titulo}</h2>
+              {perfiles.length > 0 && <label className="selector-perfil">Viendo a:
+                <select aria-label="Seleccionar perfil activo" value={perfilActivoId ?? ""} onChange={(event) => seleccionarPerfil(event.target.value)}>
+                  {perfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.nombre}</option>)}
+                </select>
+              </label>}
             </>
           ) : (
             <>
               <span className="marca-ico solo-movil"><Icon name="salud" /></span>
               <h2>{titulo ?? "Mi Salud"}</h2>
+              {perfiles.length > 0 && <label className="selector-perfil">Viendo a:
+                <select aria-label="Seleccionar perfil activo" value={perfilActivoId ?? ""} onChange={(event) => seleccionarPerfil(event.target.value)}>
+                  {perfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.nombre}</option>)}
+                </select>
+              </label>}
               <Link href="/notificaciones" className="chip-aviso"><Icon name="aviso" size={17} />Avisos</Link>
             </>
           )}

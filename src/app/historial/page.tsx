@@ -5,25 +5,46 @@ import { Aviso, Btn, Campo, Cargando, Fila, Modal, Seccion, Tarjeta, Titulo } fr
 import { useLoad } from "@/lib/hooks";
 import { getSupabase } from "@/lib/supabase";
 import { estadoCita, fechaCorta } from "@/lib/format";
-import { medicionTexto, INDICADORES } from "@/lib/agenda";
+import type { Cita, Medicamento } from "@/lib/agenda";
+import { usePerfilActivo } from "@/lib/active-profile";
+
+type PerfilHistorial = { alergias: string | null; condiciones: string | null; cirugias: string | null };
 
 export default function Historial() {
+  const { perfilActivoId } = usePerfilActivo();
   const { data } = useLoad(async (sb) => {
     const { data: { user } } = await sb.auth.getUser();
-    const [p, c, m] = await Promise.all([sb.from("profiles").select("*").eq("id", user!.id).single(), sb.from("citas").select("*").order("fecha", { ascending: false }), sb.from("medicamentos").select("*")]);
-    return { p: p.data as any, c: c.data as any[], m: m.data as any[] };
-  });
+    if (!user) throw new Error("Inicia sesión para consultar tu historial.");
+    if (!perfilActivoId) return { p: null, c: [], m: [] };
+    const [p, c, m] = await Promise.all([
+      sb.from("perfiles_familiares").select("alergias,condiciones,cirugias").eq("id", perfilActivoId).single(),
+      sb.from("citas").select("*").eq("perfil_id", perfilActivoId).order("fecha", { ascending: false }),
+      sb.from("medicamentos").select("*").eq("perfil_id", perfilActivoId),
+    ]);
+    const error = p.error || c.error || m.error;
+    if (error) throw new Error(error.message);
+    return { p: p.data as PerfilHistorial, c: (c.data ?? []) as Cita[], m: (m.data ?? []) as Medicamento[] };
+  }, perfilActivoId ?? "sin-perfil");
   const [modal, setModal] = useState(false); const [pass, setPass] = useState(""); const [msg, setMsg] = useState("");
   if (!data) return <Shell titulo="Historial médico" back="/mi-salud"><Cargando /></Shell>;
 
   async function exportar() {
     setMsg("");
     const sb = getSupabase(); const { data: { user } } = await sb.auth.getUser();
-    const { error } = await sb.auth.signInWithPassword({ email: user!.email!, password: pass });
+    if (!user?.email || !perfilActivoId) { setMsg("No se pudo confirmar la cuenta activa."); return; }
+    const { error } = await sb.auth.signInWithPassword({ email: user.email, password: pass });
     if (error) { setMsg("Contraseña incorrecta."); return; }
-    const tablas = ["profiles", "perfiles_familiares", "citas", "medicamentos", "tomas", "mediciones", "eventos"];
-    const out: Record<string, unknown> = {};
-    for (const t of tablas) out[t] = (await sb.from(t).select("*")).data;
+    const perfil = await sb.from("perfiles_familiares").select("*").eq("id", perfilActivoId).single();
+    const [citas, medicamentos, tomas, mediciones, eventos] = await Promise.all([
+      sb.from("citas").select("*").eq("perfil_id", perfilActivoId),
+      sb.from("medicamentos").select("*").eq("perfil_id", perfilActivoId),
+      sb.from("tomas").select("*").eq("perfil_id", perfilActivoId),
+      sb.from("mediciones").select("*").eq("perfil_id", perfilActivoId),
+      sb.from("eventos").select("*").eq("perfil_id", perfilActivoId),
+    ]);
+    const failed = [perfil, citas, medicamentos, tomas, mediciones, eventos].find((result) => result.error);
+    if (failed?.error) { setMsg("No se pudo preparar la exportación. Inténtalo de nuevo."); return; }
+    const out = { perfil: perfil.data, citas: citas.data, medicamentos: medicamentos.data, tomas: tomas.data, mediciones: mediciones.data, eventos: eventos.data };
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "mi-salud-historial.json"; a.click(); URL.revokeObjectURL(a.href);
     setModal(false); setPass("");

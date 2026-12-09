@@ -5,21 +5,24 @@ import { Shell } from "@/components/Shell";
 import { Aviso, Btn, Campo, Titulo } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase";
 import { hoy } from "@/lib/format";
+import { usePerfilActivo } from "@/lib/active-profile";
 
 const FREC: Record<string, string[]> = { "Diaria · 1 dosis": ["21:00"], "Diaria · 2 dosis": ["08:00", "20:00"], "Diaria · 3 dosis": ["08:00", "14:00", "20:00"] };
 const RECS = ["En el momento", "5 minutos antes", "15 minutos antes", "30 minutos antes"];
 
 export default function Nuevo() {
   const router = useRouter();
+  const { perfilActivoId } = usePerfilActivo();
   const [f, setF] = useState({ nombre: "", dosis: "", unidad: "mg", frecuencia: "Diaria · 1 dosis", horarios: "21:00", fecha_inicio: hoy(), fecha_fin: "", medico: "", cantidad: "", instrucciones: "", observaciones: "", recordatorio: "En el momento" });
   const [foto, setFoto] = useState<File | null>(null);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
-  const set = (k: string) => (e: React.ChangeEvent<any>) => setF({ ...f, [k]: e.target.value });
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF((current) => ({ ...current, [k]: e.target.value }));
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
     const sb = getSupabase();
-    const { data: { user } } = await sb.auth.getUser(); if (!user) return;
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user || !perfilActivoId) { setErr("Selecciona un perfil antes de guardar."); setBusy(false); return; }
     let foto_path: string | undefined;
     if (foto) {
       foto_path = `${user.id}/${Date.now()}-${foto.name.replace(/[^\w.\-]/g, "_")}`;
@@ -29,7 +32,7 @@ export default function Nuevo() {
     const horarios = f.horarios.split(/[,\s]+/).filter((h) => /^\d{1,2}:\d{2}$/.test(h)).map((h) => h.padStart(5, "0"));
     if (!horarios.length) { setErr("Indica al menos un horario, por ejemplo 08:00, 20:00."); setBusy(false); return; }
     const { data, error } = await sb.from("medicamentos").insert({
-      user_id: user.id, nombre: f.nombre, dosis: f.dosis ? Number(f.dosis) : null, unidad: f.unidad, frecuencia: f.frecuencia, horarios,
+      user_id: user.id, perfil_id: perfilActivoId, nombre: f.nombre, dosis: f.dosis ? Number(f.dosis) : null, unidad: f.unidad, frecuencia: f.frecuencia, horarios,
       fecha_inicio: f.fecha_inicio, fecha_fin: f.fecha_fin || null, medico: f.medico || null, cantidad: f.cantidad ? Number(f.cantidad) : null,
       instrucciones: f.instrucciones || null, observaciones: f.observaciones || null, recordatorio: f.recordatorio, foto_path,
     }).select().single();

@@ -6,11 +6,13 @@ import { Btn, Cargando, Fila, Modal, Seccion, Tarjeta } from "@/components/ui";
 import { useAgendaData } from "@/lib/hooks";
 import { dosisDelDia } from "@/lib/agenda";
 import { getSupabase } from "@/lib/supabase";
-import { hoy, hhmm } from "@/lib/format";
+import { hoy } from "@/lib/format";
+import { usePerfilActivo } from "@/lib/active-profile";
 
 export default function Detalle() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const { perfilActivoId } = usePerfilActivo();
   const { data, recargar } = useAgendaData();
   const [omitir, setOmitir] = useState<string | null>(null);
   const [borrar, setBorrar] = useState(false);
@@ -22,10 +24,10 @@ export default function Detalle() {
   async function marcar(hora: string, estado: "tomada" | "omitida") {
     const sb = getSupabase();
     const { data: { user } } = await sb.auth.getUser(); if (!user) return;
-    await sb.from("tomas").upsert({ user_id: user.id, medicamento_id: id, fecha: hoy(), hora, estado, registrada_en: new Date().toISOString() }, { onConflict: "medicamento_id,fecha,hora" });
+    await sb.from("tomas").upsert({ user_id: user.id, perfil_id: perfilActivoId, medicamento_id: id, fecha: hoy(), hora, estado, registrada_en: new Date().toISOString() }, { onConflict: "medicamento_id,fecha,hora" });
     if (estado === "tomada") router.push(`/listo?tipo=dosis&id=${id}&hora=${hora}`); else { setOmitir(null); recargar(); }
   }
-  async function eliminar() { await getSupabase().from("medicamentos").update({ activo: false }).eq("id", id); router.replace("/medicamentos"); }
+  async function eliminar() { await getSupabase().from("medicamentos").update({ activo: false }).eq("id", id).eq("perfil_id", perfilActivoId); router.replace("/medicamentos"); }
 
   return (
     <Shell titulo="Detalle de medicamento" back="/medicamentos">

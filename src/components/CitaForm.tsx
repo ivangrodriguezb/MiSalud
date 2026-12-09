@@ -6,12 +6,14 @@ import { Btn, Campo, Titulo, Vacio, Aviso } from "./ui";
 import { getSupabase } from "@/lib/supabase";
 import { hoy } from "@/lib/format";
 import type { Cita } from "@/lib/agenda";
+import { usePerfilActivo } from "@/lib/active-profile";
 
 const ESPECIALIDADES = ["Medicina familiar", "Medicina general", "Cardiología", "Oftalmología", "Dermatología", "Fisioterapia", "Pediatría", "Ginecología", "Otra"];
 const RECORDATORIOS = ["En el momento", "5 minutos antes", "15 minutos antes", "30 minutos antes", "1 día antes"];
 
 export function CitaForm({ inicial }: { inicial?: Cita }) {
   const router = useRouter();
+  const { perfilActivoId } = usePerfilActivo();
   const [f, setF] = useState({
     medico: inicial?.medico ?? "", especialidad: inicial?.especialidad ?? "Medicina familiar", institucion: inicial?.institucion ?? "",
     direccion: inicial?.direccion ?? "", fecha: inicial?.fecha ?? hoy(), hora: inicial?.hora?.slice(0, 5) ?? "09:00", motivo: inicial?.motivo ?? "",
@@ -20,13 +22,14 @@ export function CitaForm({ inicial }: { inicial?: Cita }) {
   const [archivo, setArchivo] = useState<File | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  const [perfilEdicionId] = useState(perfilActivoId);
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((current) => ({ ...current, [k]: e.target.value }));
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
     const sb = getSupabase();
     const { data: { user } } = await sb.auth.getUser();
-    if (!user) return;
+    if (!user || !perfilActivoId) { setErr("Selecciona un perfil antes de guardar."); setBusy(false); return; }
     let documento_path: string | undefined;
     if (archivo) {
       documento_path = `${user.id}/${Date.now()}-${archivo.name.replace(/[^\w.\-]/g, "_")}`;
@@ -35,11 +38,18 @@ export function CitaForm({ inicial }: { inicial?: Cita }) {
     }
     const fila = { ...f, ...(documento_path ? { documento_path } : {}) };
     const res = inicial
-      ? await sb.from("citas").update(fila).eq("id", inicial.id).select().single()
-      : await sb.from("citas").insert({ ...fila, user_id: user.id }).select().single();
+      ? await sb.from("citas").update(fila).eq("id", inicial.id).eq("perfil_id", perfilActivoId).select().single()
+      : await sb.from("citas").insert({ ...fila, user_id: user.id, perfil_id: perfilActivoId }).select().single();
     if (res.error) { setErr(res.error.message); setBusy(false); return; }
     if (inicial) router.push(`/citas/${inicial.id}`);
     else router.push(`/listo?tipo=cita&id=${res.data.id}`);
+  }
+
+  if (inicial && perfilActivoId !== perfilEdicionId) {
+    return <Shell titulo="Editar cita" back="/citas">
+      <Aviso tono="azul" titulo="El perfil activo cambió" texto="Vuelve a la lista para elegir una cita del perfil seleccionado." />
+      <Btn href="/citas">Volver a las citas</Btn>
+    </Shell>;
   }
 
   return (

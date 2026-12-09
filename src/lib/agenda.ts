@@ -1,6 +1,6 @@
 import { hhmm, hoy, suma, parse } from "./format";
 
-export type Cita = { id: string; medico: string; especialidad: string | null; institucion: string | null; direccion: string | null; fecha: string; hora: string; motivo: string | null; observaciones: string | null; estado: string; recordatorio: string; resultados: string | null; indicaciones: string | null };
+export type Cita = { id: string; medico: string; especialidad: string | null; institucion: string | null; direccion: string | null; fecha: string; hora: string; motivo: string | null; observaciones: string | null; estado: string; recordatorio: string; resultados: string | null; indicaciones: string | null; documento_path?: string | null };
 export type Medicamento = { id: string; nombre: string; dosis: number | null; unidad: string; frecuencia: string; horarios: string[]; fecha_inicio: string; fecha_fin: string | null; medico: string | null; cantidad: number | null; instrucciones: string | null; observaciones: string | null; recordatorio: string; activo: boolean };
 export type Toma = { id: string; medicamento_id: string; fecha: string; hora: string; estado: "pendiente" | "tomada" | "omitida" };
 export type Medicion = { id: string; tipo: string; sistolica: number | null; diastolica: number | null; valor: number | null; unidad: string | null; medido_en: string; sintomas: string | null; observaciones: string | null };

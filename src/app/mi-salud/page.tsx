@@ -1,17 +1,19 @@
 "use client";
-import Link from "next/link";
 import { Shell } from "@/components/Shell";
-import { Btn, Cargando, ErrorMsg, Fila, Seccion, Tarjeta, Titulo, Vacio } from "@/components/ui";
+import { Btn, Cargando, ErrorMsg, Fila, Seccion, Titulo, Vacio } from "@/components/ui";
 import { useLoad } from "@/lib/hooks";
 import { INDICADORES, medicionTexto, type Medicion } from "@/lib/agenda";
 import { fechaHora } from "@/lib/format";
+import { usePerfilActivo } from "@/lib/active-profile";
 
 export default function MiSalud() {
+  const { perfilActivoId } = usePerfilActivo();
   const { data, loading, error } = useLoad(async (sb) => {
-    const { data, error } = await sb.from("mediciones").select("*").order("medido_en", { ascending: false }).limit(60);
+    if (!perfilActivoId) return [];
+    const { data, error } = await sb.from("mediciones").select("*").eq("perfil_id", perfilActivoId).order("medido_en", { ascending: false }).limit(60);
     if (error) throw new Error(error.message);
     return data as Medicion[];
-  });
+  }, perfilActivoId ?? "sin-perfil");
   const ultimas = Object.keys(INDICADORES).map((t) => data?.find((m) => m.tipo === t)).filter(Boolean) as Medicion[];
   return (
     <Shell titulo="Mi salud">

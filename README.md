@@ -1,7 +1,9 @@
 # Mi Salud
 
 App web responsive (móvil, tablet, escritorio) de gestión de salud personal: citas, medicamentos, mediciones, historial, familia y accesibilidad.
-Stack: **Next.js 14 (App Router) + TypeScript + Supabase (Auth, Postgres, Storage)**. Paleta del Figma: Bosque, Lima eléctrica, Amarillo solar, Bruma.
+Stack: **Next.js 16 (App Router) + TypeScript + Supabase (Auth, Postgres, Storage)**. Paleta del Figma: Bosque, Lima eléctrica, Amarillo solar, Bruma.
+
+La página pública en `/` presenta el servicio. La aplicación con cuenta está en `/app`. Se puede instalar como aplicación web desde navegadores compatibles; necesita conexión a internet.
 
 ## 1. Supabase
 1. Crea un proyecto en https://supabase.com.
@@ -31,10 +33,17 @@ git push -u origin main
 1. https://vercel.com → **Add New → Project** → importa el repositorio (detecta Next.js solo).
 2. **Environment Variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 3. **Deploy**. Luego añade la URL final en Supabase (paso 1.4).
+4. La URL pública muestra la página informativa. Inicia sesión para entrar a `/app`.
+
+## Instalar en celular o computadora
+- **iPhone/iPad**: abre el sitio en Safari → Compartir → **Añadir a pantalla de inicio**.
+- **Android**: abre el sitio en Chrome → menú → **Instalar aplicación** o **Añadir a pantalla de inicio**.
+- **Computadora**: en Chrome o Edge, usa el icono/menú del navegador para instalar la aplicación.
 
 ## Seguridad incluida
-- RLS en todas las tablas: cada usuario solo accede a sus filas. Storage privado por carpeta de usuario.
-- `middleware.ts` protege todas las rutas salvo `/login`.
+- RLS en las tablas: cada usuario solo accede a sus filas. Storage privado por carpeta de usuario.
+- `middleware.ts` protege las rutas de la aplicación; solo la página informativa, login y recursos de instalación son públicos.
+- Sin las variables públicas de Supabase, las rutas de la aplicación redirigen al login en lugar de quedar abiertas.
 - La clave `service_role` solo se usa en `/api/cuenta/eliminar` (servidor).
 
 ## Pendiente / siguientes fases

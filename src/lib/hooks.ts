@@ -3,36 +3,62 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "./supabase";
 import type { Cita, Evento, Medicamento, Toma } from "./agenda";
+import { usePerfilActivo } from "./active-profile";
 
-export function useLoad<T>(fn: (sb: SupabaseClient) => Promise<T>, deps: unknown[] = []) {
+export function useLoad<T>(fn: (sb: SupabaseClient) => Promise<T>, key = "") {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [dataKey, setDataKey] = useState<string | null>(null);
   const ref = useRef(fn);
-  ref.current = fn;
+  const keyRef = useRef(key);
+  const requestId = useRef(0);
+  useEffect(() => {
+    ref.current = fn;
+    keyRef.current = key;
+  }, [fn, key]);
   const recargar = useCallback(async () => {
+    const currentRequest = ++requestId.current;
+    const requestKey = keyRef.current;
     setLoading(true);
     try {
-      setData(await ref.current(getSupabase()));
+      const nextData = await ref.current(getSupabase());
+      if (currentRequest !== requestId.current) return;
+      setData(nextData);
+      setDataKey(requestKey);
       setError(null);
     } catch (e) {
+      if (currentRequest !== requestId.current) return;
+      setData(null);
+      setDataKey(requestKey);
       setError(e instanceof Error ? e.message : "No se pudo cargar la información.");
     } finally {
-      setLoading(false);
+      if (currentRequest === requestId.current) setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-  useEffect(() => { recargar(); }, [recargar]);
-  return { data, loading, error, recargar };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => active ? recargar() : undefined);
+    return () => { active = false; };
+  }, [recargar, key]);
+  const currentData = dataKey === key ? data : null;
+  return {
+    data: currentData,
+    loading: loading || dataKey !== key,
+    error: dataKey === key ? error : null,
+    recargar,
+  };
 }
 
 export function useAgendaData() {
-  return useLoad(async (sb) => {
+  const { perfilActivoId, loading: profilesLoading, error: profilesError } = usePerfilActivo();
+  const result = useLoad(async (sb) => {
+    if (!perfilActivoId) return { citas: [], meds: [], tomas: [], eventos: [] };
     const [c, m, t, e] = await Promise.all([
-      sb.from("citas").select("*").order("fecha").order("hora"),
-      sb.from("medicamentos").select("*").order("nombre"),
-      sb.from("tomas").select("*"),
-      sb.from("eventos").select("*").order("fecha"),
+      sb.from("citas").select("*").eq("perfil_id", perfilActivoId).order("fecha").order("hora"),
+      sb.from("medicamentos").select("*").eq("perfil_id", perfilActivoId).order("nombre"),
+      sb.from("tomas").select("*").eq("perfil_id", perfilActivoId),
+      sb.from("eventos").select("*").eq("perfil_id", perfilActivoId).order("fecha"),
     ]);
     const err = c.error || m.error || t.error || e.error;
     if (err) throw new Error(err.message);
@@ -42,7 +68,12 @@ export function useAgendaData() {
       tomas: (t.data ?? []) as Toma[],
       eventos: (e.data ?? []) as Evento[],
     };
-  });
+  }, perfilActivoId ?? "sin-perfil");
+  return {
+    ...result,
+    loading: profilesLoading || result.loading,
+    error: profilesError ?? result.error,
+  };
 }
 
 export function useUsuario() {
@@ -51,6 +82,18 @@ export function useUsuario() {
     if (!user) return null;
     const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
     if (error) throw new Error(error.message);
-    return { user, perfil: data as Record<string, any> | null };
+    return { user, perfil: data as PerfilUsuario | null };
   });
 }
+
+export type PerfilUsuario = {
+  nombre: string;
+  email: string | null;
+  fecha_nacimiento: string | null;
+  grupo_sanguineo: string | null;
+  contacto_emergencia_nombre: string | null;
+  contacto_emergencia_telefono: string | null;
+  alergias: string | null;
+  condiciones: string | null;
+  cirugias: string | null;
+};

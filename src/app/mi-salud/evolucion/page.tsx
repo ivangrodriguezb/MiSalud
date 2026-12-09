@@ -5,9 +5,14 @@ import { Cargando, Fila, Seccion, Tarjeta, Titulo, Vacio } from "@/components/ui
 import { useLoad } from "@/lib/hooks";
 import { medicionTexto, type Medicion } from "@/lib/agenda";
 import { fechaHora } from "@/lib/format";
+import { usePerfilActivo } from "@/lib/active-profile";
 
 export default function Evolucion() {
-  const { data, loading } = useLoad(async (sb) => (await sb.from("mediciones").select("*").eq("tipo", "presion").order("medido_en", { ascending: false }).limit(30)).data as Medicion[]);
+  const { perfilActivoId } = usePerfilActivo();
+  const { data, loading } = useLoad(async (sb) => {
+    if (!perfilActivoId) return [];
+    return (await sb.from("mediciones").select("*").eq("perfil_id", perfilActivoId).eq("tipo", "presion").order("medido_en", { ascending: false }).limit(30)).data as Medicion[];
+  }, perfilActivoId ?? "sin-perfil");
   const prom = data?.length ? { s: Math.round(data.reduce((a, m) => a + (m.sistolica ?? 0), 0) / data.length), d: Math.round(data.reduce((a, m) => a + (m.diastolica ?? 0), 0) / data.length) } : null;
   return (
     <Shell titulo="Evolución" back="/mi-salud">

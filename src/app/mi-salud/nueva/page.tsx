@@ -6,21 +6,24 @@ import { Aviso, Btn, Campo, Titulo } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase";
 import { INDICADORES } from "@/lib/agenda";
 import { toLocalInput } from "@/lib/format";
+import { usePerfilActivo } from "@/lib/active-profile";
 
 export default function Nueva() {
   const router = useRouter();
+  const { perfilActivoId } = usePerfilActivo();
   const [f, setF] = useState({ tipo: "presion", sistolica: "", diastolica: "", valor: "", medido_en: toLocalInput(), sintomas: "", observaciones: "" });
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
-  const set = (k: string) => (e: React.ChangeEvent<any>) => setF({ ...f, [k]: e.target.value });
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF((current) => ({ ...current, [k]: e.target.value }));
   async function guardar(e: React.FormEvent) {
     e.preventDefault(); setErr("");
     const pres = f.tipo === "presion";
     const rango = (n: number, a: number, b: number) => n >= a && n <= b;
     if (pres ? !(rango(+f.sistolica, 50, 300) && rango(+f.diastolica, 30, 200)) : !(f.valor !== "" && +f.valor > 0)) { setErr("Revisa los valores: parecen fuera de un rango posible."); return; }
     setBusy(true);
-    const sb = getSupabase(); const { data: { user } } = await sb.auth.getUser(); if (!user) return;
+    const sb = getSupabase(); const { data: { user } } = await sb.auth.getUser();
+    if (!user || !perfilActivoId) { setErr("Selecciona un perfil antes de guardar."); setBusy(false); return; }
     const { data, error } = await sb.from("mediciones").insert({
-      user_id: user.id, tipo: f.tipo, sistolica: pres ? +f.sistolica : null, diastolica: pres ? +f.diastolica : null,
+      user_id: user.id, perfil_id: perfilActivoId, tipo: f.tipo, sistolica: pres ? +f.sistolica : null, diastolica: pres ? +f.diastolica : null,
       valor: pres ? null : +f.valor, unidad: INDICADORES[f.tipo].unidad, medido_en: new Date(f.medido_en).toISOString(),
       sintomas: f.sintomas || null, observaciones: f.observaciones || null,
     }).select().single();

@@ -1,11 +1,10 @@
 "use client";
 import { useState } from "react";
 import { Shell } from "@/components/Shell";
-import { Btn, Cargando, ErrorMsg, Fila, Titulo, Vacio, Badge, tonoEstado } from "@/components/ui";
+import { Btn, Cargando, ErrorMsg, Fila, Titulo, Vacio } from "@/components/ui";
 import { useAgendaData } from "@/lib/hooks";
 import { agendaDelDia, COLOR_TIPO, semanaDe, type TipoEv } from "@/lib/agenda";
-import { cap, diaLargo, encabezadoDia, hoy, iso, mesLargo, parse, suma } from "@/lib/format";
-import Link from "next/link";
+import { cap, encabezadoDia, hoy, iso, mesLargo, parse, suma } from "@/lib/format";
 
 const DIAS = ["L", "M", "X", "J", "V", "S", "D"];
 

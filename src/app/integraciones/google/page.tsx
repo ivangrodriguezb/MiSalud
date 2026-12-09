@@ -3,8 +3,10 @@ import { Shell } from "@/components/Shell";
 import { Aviso, Btn, Cargando, Tarjeta, Titulo } from "@/components/ui";
 import { useLoad } from "@/lib/hooks";
 import { getSupabase } from "@/lib/supabase";
+
+type IntegracionGoogle = { conectada: boolean; email: string | null };
 export default function Google() {
-  const { data, recargar } = useLoad(async (sb) => (await sb.from("integraciones_google").select("*").maybeSingle()).data as any);
+  const { data, recargar } = useLoad(async (sb) => (await sb.from("integraciones_google").select("*").maybeSingle()).data as IntegracionGoogle | null);
   async function desconectar() { const sb = getSupabase(); const { data: { user } } = await sb.auth.getUser(); await sb.from("integraciones_google").upsert({ user_id: user!.id, conectada: false, email: null, conectada_en: null }); recargar(); }
   if (!data) return <Shell titulo="Google Calendar" back="/perfil"><Cargando /></Shell>;
   return (

@@ -1,31 +1,33 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { Shell } from "@/components/Shell";
-import { Btn, Cargando, Fila, Seccion, Tarjeta, Titulo } from "@/components/ui";
-import { useLoad, useUsuario } from "@/lib/hooks";
+import { Btn, Cargando, Fila, Seccion, Tarjeta } from "@/components/ui";
+import { useLoad } from "@/lib/hooks";
 import { getSupabase } from "@/lib/supabase";
 import { edad } from "@/lib/format";
+import { usePerfilActivo } from "@/lib/active-profile";
 
+type Familiar = { id: string; nombre: string; parentesco: string | null; es_titular: boolean };
 export default function Perfil() {
   const router = useRouter();
-  const u = useUsuario();
-  const fam = useLoad(async (sb) => (await sb.from("perfiles_familiares").select("*").order("created_at")).data as any[]);
+  const { perfiles, perfilActivo } = usePerfilActivo();
+  const fam = useLoad(async (sb) => (await sb.from("perfiles_familiares").select("id,nombre,parentesco,es_titular").order("created_at")).data as Familiar[] | null);
   async function salir() { await getSupabase().auth.signOut(); router.replace("/login"); router.refresh(); }
-  const p = u.data?.perfil;
   return (
     <Shell titulo="Perfil">
-      {!u.data && <Cargando />}
-      {p && <Tarjeta>
-        <p className="eyebrow">Perfil activo</p><h1 style={{ fontSize: 28 }}>{p.nombre || "Sin nombre"}</h1>
-        <p className="sub">{p.email}</p>
-        <p className="sub">Nacimiento: {edad(p.fecha_nacimiento)} · Grupo sanguíneo: {p.grupo_sanguineo || "—"}</p>
-        <p className="sub">Contacto de emergencia: {p.contacto_emergencia_nombre ? `${p.contacto_emergencia_nombre} · ${p.contacto_emergencia_telefono ?? ""}` : "—"}</p>
+      {!perfilActivo && perfiles.length === 0 && <Cargando />}
+      {perfilActivo && <Tarjeta>
+        <p className="eyebrow">{perfilActivo.es_titular ? "Titular" : "Perfil familiar"}</p><h1 style={{ fontSize: 28 }}>{perfilActivo.nombre || "Sin nombre"}</h1>
+        <p className="sub">Nacimiento: {edad(perfilActivo.fecha_nacimiento)} · Grupo sanguíneo: {perfilActivo.grupo_sanguineo || "—"}</p>
+        <p className="sub">Contacto de emergencia: {perfilActivo.contacto_emergencia || "—"}</p>
+        <Btn variant="secundario" href={`/perfil/familia/${perfilActivo.id}`}>Editar este perfil</Btn>
       </Tarjeta>}
       <Seccion titulo="Familia" accion={<Btn variant="neutro" href="/perfil/familia/nueva" icon="anadir">Añadir</Btn>}>
-        <div className="lista">{fam.data?.map((f) => <Fila key={f.id} titulo={f.nombre} sub={f.parentesco ?? ""} />)}</div>
+        <div className="lista">{fam.data?.map((f) => <Fila key={f.id} href={`/perfil/familia/${f.id}`} titulo={f.nombre} sub={f.es_titular ? "Titular de la cuenta" : f.parentesco ?? "Familiar"} />)}</div>
       </Seccion>
       <Seccion titulo="Ajustes"><div className="lista">
         <Fila href="/perfil/preferencias" titulo="Preferencias" sub="Anticipación de recordatorios" />
+        <Fila href="/perfil/notificaciones" titulo="Notificaciones" sub="Push, correo, antelación y horario de silencio" />
         <Fila href="/perfil/accesibilidad" titulo="Accesibilidad" sub="Texto grande, contraste, movimiento" />
         <Fila href="/perfil/privacidad" titulo="Privacidad y datos" sub="Exportar o eliminar tu cuenta" />
         <Fila href="/integraciones/google" titulo="Google Calendar" sub="Sincronización de eventos" />

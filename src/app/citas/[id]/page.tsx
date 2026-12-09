@@ -7,19 +7,25 @@ import { useLoad } from "@/lib/hooks";
 import { getSupabase } from "@/lib/supabase";
 import { cuando, estadoCita } from "@/lib/format";
 import type { Cita } from "@/lib/agenda";
+import { usePerfilActivo } from "@/lib/active-profile";
 
 export default function Detalle() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const { perfilActivoId } = usePerfilActivo();
   const [modal, setModal] = useState(false);
-  const { data: c, recargar } = useLoad(async (sb) => (await sb.from("citas").select("*").eq("id", id).maybeSingle()).data as Cita | null, [id]);
-  const [url, setUrl] = useState<string | null>(null);
+  const { data: c, recargar } = useLoad(async (sb) => {
+    if (!perfilActivoId) return null;
+    return (await sb.from("citas").select("*").eq("id", id).eq("perfil_id", perfilActivoId).maybeSingle()).data as Cita | null;
+  }, `${id}:${perfilActivoId ?? ""}`);
   if (!c) return <Shell titulo="Detalle de cita" back="/citas"><Cargando /></Shell>;
 
-  async function eliminar() { await getSupabase().from("citas").delete().eq("id", id); router.replace("/citas"); }
-  async function confirmar() { await getSupabase().from("citas").update({ estado: "confirmada" }).eq("id", id); recargar(); }
+  async function eliminar() { await getSupabase().from("citas").delete().eq("id", id).eq("perfil_id", perfilActivoId); router.replace("/citas"); }
+  async function confirmar() { await getSupabase().from("citas").update({ estado: "confirmada" }).eq("id", id).eq("perfil_id", perfilActivoId); recargar(); }
   async function verDoc() {
-    const { data } = await getSupabase().storage.from("documentos").createSignedUrl((c as any).documento_path, 120);
+    const documentoPath = c?.documento_path;
+    if (!documentoPath) return;
+    const { data } = await getSupabase().storage.from("documentos").createSignedUrl(documentoPath, 120);
     if (data) window.open(data.signedUrl, "_blank");
   }
   return (
@@ -32,7 +38,7 @@ export default function Detalle() {
         <div><Badge tono={tonoEstado(estadoCita[c.estado])}>{estadoCita[c.estado]}</Badge></div>
         <p className="sub">Recordatorio: {c.recordatorio}</p>
         {c.observaciones && <p className="sub">Observaciones: {c.observaciones}</p>}
-        {(c as any).documento_path && <Btn variant="secundario" icon="documento" onClick={verDoc}>Ver documento adjunto</Btn>}
+        {c.documento_path && <Btn variant="secundario" icon="documento" onClick={verDoc}>Ver documento adjunto</Btn>}
       </Tarjeta>
       {c.estado === "programada" && <Btn variant="neutro" full onClick={confirmar} icon="confirmar">Confirmar asistencia</Btn>}
       <Btn variant="secundario" full href={`/citas/${id}/editar`}>Editar o reprogramar</Btn>

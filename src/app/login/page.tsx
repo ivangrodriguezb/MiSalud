@@ -1,10 +1,24 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { getSupabase } from "@/lib/supabase";
 import { Btn, Campo, Aviso } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { SinConfig } from "@/components/Shell";
+import Link from "next/link";
+import { PASSWORD_MIN_LENGTH, passwordProblem, passwordStrength } from "@/lib/password-policy";
+import { z } from "zod";
+
+const credentialsSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+});
+
+const signupSchema = credentialsSchema.extend({
+  nombre: z.string().trim().min(1).max(120),
+  password: z.string().min(PASSWORD_MIN_LENGTH),
+  acceptedTerms: z.literal(true),
+  acceptedHealth: z.literal(true),
+});
 
 export default function Login() {
   const router = useRouter();
@@ -14,22 +28,50 @@ export default function Login() {
   const [modo, setModo] = useState<"entrar" | "crear">("entrar");
   const [msg, setMsg] = useState<{ t: string; tono: "rojo" | "verde" } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedHealth, setAcceptedHealth] = useState(false);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setMsg(null);
-    const sb = getSupabase();
-    if (modo === "entrar") {
-      const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-      if (error) setMsg({ t: "Correo o contraseña incorrectos.", tono: "rojo" });
-      else { router.replace("/"); router.refresh(); }
-    } else {
-      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { nombre } } });
-      if (error) setMsg({ t: error.message, tono: "rojo" });
-      else if (data.session) { router.replace("/"); router.refresh(); }
-      else setMsg({ t: "Te enviamos un correo para confirmar tu cuenta.", tono: "verde" });
+    const parsed = modo === "entrar"
+      ? credentialsSchema.safeParse({ email, password: pass })
+      : signupSchema.safeParse({ email, password: pass, nombre, acceptedTerms, acceptedHealth });
+    if (!parsed.success) {
+      const passwordMessage = modo === "crear" ? passwordProblem(pass) : null;
+      setMsg({ t: passwordMessage ?? "Revisa los campos obligatorios e inténtalo de nuevo.", tono: "rojo" });
+      setBusy(false);
+      return;
     }
-    setBusy(false);
+    try {
+      const endpoint = modo === "entrar" ? "/api/auth/login" : "/api/auth/registro";
+      const body = modo === "entrar"
+        ? { email, password: pass }
+        : { email, password: pass, nombre, consentimiento_terminos: acceptedTerms, consentimiento_salud: acceptedHealth };
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const result = await response.json() as { ok?: boolean; session?: boolean };
+      if (!response.ok) {
+        setMsg({
+          t: modo === "entrar"
+            ? "No pudimos iniciar sesión. Revisa tus datos e inténtalo de nuevo."
+            : "No pudimos crear la cuenta. Verifica los datos o intenta más tarde.",
+          tono: "rojo",
+        });
+      } else if (modo === "entrar" || result.session) {
+        router.replace("/app");
+        router.refresh();
+      } else {
+        setMsg({ t: "Si podemos completar el registro, recibirás un correo con los siguientes pasos.", tono: "verde" });
+      }
+    } catch {
+      setMsg({ t: "No pudimos completar la solicitud. Inténtalo de nuevo más tarde.", tono: "rojo" });
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -44,9 +86,26 @@ export default function Login() {
         </div>
         {modo === "crear" && <Campo label="Nombre"><input value={nombre} onChange={(e) => setNombre(e.target.value)} required autoComplete="name" /></Campo>}
         <Campo label="Correo electrónico"><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></Campo>
-        <Campo label="Contraseña"><input type="password" value={pass} onChange={(e) => setPass(e.target.value)} required minLength={6} autoComplete={modo === "entrar" ? "current-password" : "new-password"} /></Campo>
+        <Campo label="Contraseña"><input type="password" value={pass} onChange={(e) => setPass(e.target.value)} required minLength={modo === "crear" ? PASSWORD_MIN_LENGTH : 1} autoComplete={modo === "entrar" ? "current-password" : "new-password"} /></Campo>
+        {modo === "crear" && (
+          <>
+            <div className="aviso aviso-azul" aria-live="polite">
+              <strong>Seguridad de la contraseña</strong>
+              <span>Mínimo {PASSWORD_MIN_LENGTH} caracteres. Fortaleza: {["baja", "básica", "buena", "fuerte", "muy fuerte"][passwordStrength(pass)]}.</span>
+            </div>
+            <label className="consent-check">
+              <input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} required />
+              <span>Acepto los <Link href="/terminos" target="_blank" rel="noopener noreferrer">Términos</Link> y la <Link href="/privacidad" target="_blank" rel="noopener noreferrer">Política de Privacidad</Link>.</span>
+            </label>
+            <label className="consent-check">
+              <input type="checkbox" checked={acceptedHealth} onChange={(event) => setAcceptedHealth(event.target.checked)} required />
+              <span>Autorizo expresamente el tratamiento de mis datos sensibles de salud para las funciones de Mi Salud. <Link href="/datos" target="_blank" rel="noopener noreferrer">Más información</Link>.</span>
+            </label>
+          </>
+        )}
         {msg && <Aviso tono={msg.tono} titulo={msg.t} />}
         <Btn type="submit" full disabled={busy}>{modo === "entrar" ? "Iniciar sesión" : "Crear cuenta"}</Btn>
+        {modo === "entrar" && <Link className="login-link" href="/recuperar">¿Olvidaste tu contraseña?</Link>}
         <Btn variant="neutro" full onClick={() => { setModo(modo === "entrar" ? "crear" : "entrar"); setMsg(null); }}>
           {modo === "entrar" ? "Crear una cuenta" : "Ya tengo cuenta"}
         </Btn>
