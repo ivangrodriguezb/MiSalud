@@ -69,6 +69,18 @@ export function useAgendaData() {
       eventos: (e.data ?? []) as Evento[],
     };
   }, perfilActivoId ?? "sin-perfil");
+  useEffect(() => {
+    if (!perfilActivoId) return;
+    const sb = getSupabase();
+    const channel = sb.channel(`agenda-${perfilActivoId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "citas", filter: `perfil_id=eq.${perfilActivoId}` }, () => void result.recargar())
+      .on("postgres_changes", { event: "*", schema: "public", table: "medicamentos", filter: `perfil_id=eq.${perfilActivoId}` }, () => void result.recargar())
+      .on("postgres_changes", { event: "*", schema: "public", table: "tomas", filter: `perfil_id=eq.${perfilActivoId}` }, () => void result.recargar())
+      .on("postgres_changes", { event: "*", schema: "public", table: "eventos", filter: `perfil_id=eq.${perfilActivoId}` }, () => void result.recargar())
+      .on("postgres_changes", { event: "*", schema: "public", table: "mediciones", filter: `perfil_id=eq.${perfilActivoId}` }, () => void result.recargar())
+      .subscribe();
+    return () => { void sb.removeChannel(channel); };
+  }, [perfilActivoId, result.recargar]);
   return {
     ...result,
     loading: profilesLoading || result.loading,

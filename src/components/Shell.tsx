@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "./Icon";
 import { supabaseConfigurado } from "@/lib/supabase";
 import { usePerfilActivo } from "@/lib/active-profile";
+import { usePrefs } from "@/lib/prefs";
 
 const TABS: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
   { href: "/app", label: "Inicio", icon: "inicio", match: (p) => p === "/app" || p.startsWith("/notificaciones") || p.startsWith("/calendario") },
@@ -17,6 +18,8 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
   const path = usePathname();
   const router = useRouter();
   const { perfiles, perfilActivoId, seleccionarPerfil } = usePerfilActivo();
+  const { prefs, setPrefs } = usePrefs();
+  const alternarTema = () => setPrefs({ ...prefs, tema_oscuro: !prefs.tema_oscuro });
   if (bare) return <div className="bare">{children}</div>;
   return (
     <div className="app">
@@ -42,6 +45,9 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
                   {perfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.nombre}</option>)}
                 </select>
               </label>}
+              <button className="theme-toggle" type="button" onClick={alternarTema} aria-label={prefs.tema_oscuro ? "Activar modo día" : "Activar modo noche"} title={prefs.tema_oscuro ? "Modo día" : "Modo noche"}>
+                {prefs.tema_oscuro ? "☀" : "☾"}
+              </button>
             </>
           ) : (
             <>
@@ -52,6 +58,9 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
                   {perfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.nombre}</option>)}
                 </select>
               </label>}
+              <button className="theme-toggle" type="button" onClick={alternarTema} aria-label={prefs.tema_oscuro ? "Activar modo día" : "Activar modo noche"} title={prefs.tema_oscuro ? "Modo día" : "Modo noche"}>
+                {prefs.tema_oscuro ? "☀" : "☾"}
+              </button>
               <Link href="/notificaciones" className="chip-aviso"><Icon name="aviso" size={17} />Avisos</Link>
             </>
           )}

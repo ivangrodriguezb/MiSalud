@@ -28,6 +28,7 @@ export async function POST(request: NextRequest) {
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      emailRedirectTo: `${new URL(request.url).origin}/app?confirmado=1`,
       data: {
         nombre: parsed.data.nombre,
         consentimiento_terminos: true,

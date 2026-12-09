@@ -83,21 +83,29 @@ export function PerfilActivoProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     let active = true;
     const supabase = getSupabase();
+    let profileChannel: ReturnType<typeof supabase.channel> | null = null;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!session) {
         setPerfiles([]);
         setPerfilActivoId(null);
         setLoading(false);
+        if (profileChannel) void supabase.removeChannel(profileChannel);
         return;
       }
       if (event !== "INITIAL_SESSION" && event !== "SIGNED_IN") return;
       window.setTimeout(() => {
-        if (active) void recargarPerfiles();
+        if (active) {
+          void recargarPerfiles();
+          profileChannel = supabase.channel(`perfiles-${session.user.id}`)
+            .on("postgres_changes", { event: "*", schema: "public", table: "perfiles_familiares", filter: `user_id=eq.${session.user.id}` }, () => void recargarPerfiles())
+            .subscribe();
+        }
       }, 0);
     });
     return () => {
       active = false;
       subscription.unsubscribe();
+      if (profileChannel) void supabase.removeChannel(profileChannel);
     };
   }, [recargarPerfiles]);
 

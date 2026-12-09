@@ -87,7 +87,9 @@ export function Seccion({ titulo, children, accion }: { titulo: string; children
   );
 }
 
-export function Cargando() { return <div className="cargando" role="status">Cargando…</div>; }
+export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
+  return <div className="cargando" role="status"><span className="spinner" aria-hidden="true" /><span>{texto}</span></div>;
+}
 export function ErrorMsg({ texto }: { texto: string }) { return <Aviso tono="rojo" titulo="No pudimos cargar tus datos" texto={texto} />; }
 
 export function Modal({ abierto, titulo, texto, onCerrar, children }: { abierto: boolean; titulo: string; texto?: string; onCerrar: () => void; children?: React.ReactNode }) {

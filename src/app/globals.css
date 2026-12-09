@@ -222,6 +222,40 @@ h1,h2,p{margin:0}
 .consent-check input{width:22px;height:22px;flex:0 0 22px;accent-color:var(--accion)}
 .consent-check a,.login-link{color:var(--accion);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .login-link{align-self:center;min-height:44px;display:inline-flex;align-items:center}
+.theme-toggle{width:44px;height:44px;border:1px solid var(--borde);border-radius:12px;background:var(--bruma);color:var(--oceano);display:grid;place-items:center;font-size:20px;flex:0 0 44px}
+
+.spinner{width:28px;height:28px;border:3px solid var(--borde);border-top-color:var(--accion);border-radius:50%;display:inline-block;animation:spin .8s linear infinite}
+.cargando{display:flex;align-items:center;justify-content:center;gap:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.96)}70%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.contenido>*{animation:enter .32s ease both}
+.btn,.tab,.side-link,.fila,.atajo,.opcion{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease}
+.btn:active,.tab:active,.side-link:active,.fila:active,.atajo:active,.opcion:active{transform:scale(.96)}
+.tab.act,.side-link.act,.opcion.sel{animation:pop .24s ease-out}
+.fila:hover,.tarjeta:hover,.atajo:hover{box-shadow:0 10px 24px #19351f12;transform:translateY(-1px)}
+
+.not-found{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#ddf8ab 0,#f5f8ee 42%,#edf5e1 100%)}
+.not-found-card{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:34px 24px;border:1px solid var(--borde);border-radius:24px;background:#ffffffee;box-shadow:0 24px 60px #19351f1f}
+.not-found-card h1{font-size:clamp(30px,8vw,48px);letter-spacing:-.04em;color:var(--oceano);line-height:1.05}
+.not-found-card p:not(.eyebrow){color:var(--tinta2);line-height:1.55;max-width:420px;margin-bottom:8px}
+.not-found-card .btn{width:min(280px,100%)}
+
+html[data-tema="oscuro"]{
+  --oceano:#eef6eb; --accion:#acf52f; --bruma:#10170f; --menta:#173b2a; --menta-t:#bdf0c8; --lima:#acf52f; --sol:#4c5421; --activo:#244128;
+  --azul-c:#1a2a19; --borde:#344638; --tinta:#edf5e9; --tinta2:#b3c1b5; --rojo-bg:#432126; --rojo:#ffc2cb;
+}
+html[data-tema="oscuro"] .top,html[data-tema="oscuro"] .side,html[data-tema="oscuro"] .tabs,html[data-tema="oscuro"] .acciones,
+html[data-tema="oscuro"] .tarjeta,html[data-tema="oscuro"] .fila,html[data-tema="oscuro"] .campo,html[data-tema="oscuro"] .interruptor,
+html[data-tema="oscuro"] .atajo,html[data-tema="oscuro"] .opcion,html[data-tema="oscuro"] .modal,html[data-tema="oscuro"] .chip-aviso,
+html[data-tema="oscuro"] .device-summary,html[data-tema="oscuro"] .device-dose{background:#171f15;color:var(--tinta)}
+html[data-tema="oscuro"] .btn-principal,html[data-tema="oscuro"] .seg .on,html[data-tema="oscuro"] .cal-c.sel{color:#14261a}
+html[data-tema="oscuro"] .btn-secundario,html[data-tema="oscuro"] .theme-toggle{background:#171f15}
+
+@media(prefers-reduced-motion:reduce){
+  html:not([data-movimiento="normal"]) *,html[data-movimiento="reducido"] *{animation:none!important;transition:none!important}
+}
 .selector-perfil{display:flex;align-items:center;gap:6px;margin-left:auto;max-width:260px;color:var(--tinta2);font-size:13px;font-weight:650;white-space:nowrap}
 .selector-perfil select{max-width:170px;min-height:40px;padding:7px 28px 7px 10px;border:1px solid var(--borde);border-radius:11px;background:#fff;color:var(--oceano);font:inherit;font-weight:750}
 @media(max-width:800px){

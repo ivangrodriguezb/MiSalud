@@ -1,7 +1,8 @@
 "use client";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Shell } from "@/components/Shell";
-import { Btn, Cargando, Fila, Seccion, Tarjeta } from "@/components/ui";
+import { Btn, Cargando, Fila, Seccion, Tarjeta, Vacio } from "@/components/ui";
 import { useLoad } from "@/lib/hooks";
 import { getSupabase } from "@/lib/supabase";
 import { edad } from "@/lib/format";
@@ -10,12 +11,25 @@ import { usePerfilActivo } from "@/lib/active-profile";
 type Familiar = { id: string; nombre: string; parentesco: string | null; es_titular: boolean };
 export default function Perfil() {
   const router = useRouter();
-  const { perfiles, perfilActivo } = usePerfilActivo();
+  const [cerrando, setCerrando] = useState(false);
+  const { perfiles, perfilActivo, loading, error } = usePerfilActivo();
   const fam = useLoad(async (sb) => (await sb.from("perfiles_familiares").select("id,nombre,parentesco,es_titular").order("created_at")).data as Familiar[] | null);
-  async function salir() { await getSupabase().auth.signOut(); router.replace("/login"); router.refresh(); }
+  async function salir() {
+    setCerrando(true);
+    await getSupabase().auth.signOut();
+    router.replace("/login");
+    router.refresh();
+  }
   return (
     <Shell titulo="Perfil">
-      {!perfilActivo && perfiles.length === 0 && <Cargando />}
+      {loading && <Cargando texto="Preparando tus perfiles…" />}
+      {!loading && error && <Vacio titulo="No pudimos cargar tus perfiles" texto="Comprueba tu conexión e inicia sesión nuevamente." icono="aviso" />}
+      {!loading && !error && !perfilActivo && perfiles.length === 0 && (
+        <Tarjeta className="azul">
+          <Vacio titulo="Aún no tienes perfiles" texto="Añade tu perfil familiar titular para empezar a organizar citas, medicamentos y mediciones." icono="perfil" />
+          <Btn href="/perfil/familia/nueva" icon="anadir">Crear mi perfil</Btn>
+        </Tarjeta>
+      )}
       {perfilActivo && <Tarjeta>
         <p className="eyebrow">{perfilActivo.es_titular ? "Titular" : "Perfil familiar"}</p><h1 style={{ fontSize: 28 }}>{perfilActivo.nombre || "Sin nombre"}</h1>
         <p className="sub">Nacimiento: {edad(perfilActivo.fecha_nacimiento)} · Grupo sanguíneo: {perfilActivo.grupo_sanguineo || "—"}</p>
@@ -33,7 +47,7 @@ export default function Perfil() {
         <Fila href="/integraciones/google" titulo="Google Calendar" sub="Sincronización de eventos" />
         <Fila href="/historial" titulo="Historial médico" sub="Antecedentes y consultas" />
       </div></Seccion>
-      <Btn variant="neutro" full onClick={salir}>Cerrar sesión</Btn>
+      <Btn variant="neutro" full onClick={salir} disabled={cerrando}>{cerrando ? "Cerrando sesión…" : "Cerrar sesión"}</Btn>
     </Shell>
   );
 }

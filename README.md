@@ -12,6 +12,13 @@ La página pública en `/` presenta el servicio. La aplicación con cuenta está
 4. **Authentication → URL Configuration**: añade tu URL de Vercel en *Site URL* y *Redirect URLs*.
 5. **Project Settings → API**: copia `Project URL`, `anon public` y `service_role`.
 
+### Confirmación de correo con diseño propio
+En **Authentication → Email Templates → Confirm signup**, usa una plantilla HTML en español que incluya el botón `{{ .ConfirmationURL }}` y conserve los colores y el nombre de Mi Salud.
+Configura **Site URL** con `https://misalud-app-tan.vercel.app` y añade esa misma URL a **Redirect URLs**. La aplicación solicita la confirmación con destino `/app?confirmado=1`.
+
+### Google Calendar
+La pantalla actual usa una demostración segura. Para sincronización real, crea un proyecto OAuth en Google Cloud, habilita Google Calendar API y configura Client ID/Secret. Antes de publicar debes implementar el intercambio OAuth y almacenar tokens cifrados por usuario.
+
 ## 2. Local
 ```bash
 cp .env.example .env.local   # rellena las 3 variables
