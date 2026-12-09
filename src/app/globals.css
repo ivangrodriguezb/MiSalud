@@ -963,3 +963,8 @@ html[data-tema="oscuro"] .btn-icono{background:#171f15}
 .sos-ico{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center}
 .sos-ico.rojo{background:#fbe3e5;color:#8d2635}.sos-ico.verde{background:#f2fbe2;color:var(--accion)}
 html[data-tema="oscuro"] .sos-fila:hover{background:#1f2c18}
+/* Menú del celular: el desenfoque del encabezado encerraba el panel; se usa fondo sólido */
+.lx-header.is-scrolled{backdrop-filter:none;-webkit-backdrop-filter:none;background:#f8fbf1fa}
+.lx-header:has(.lx-menu.open){background:#f8fbf1;backdrop-filter:none}
+.lx-header:has(.lx-menu.open) .landing-brand{color:var(--oceano)}
+.lx-menu.open{position:fixed;top:70px;left:0;right:0;bottom:0;height:auto;z-index:60;box-shadow:0 20px 40px #0b2a1c22}
