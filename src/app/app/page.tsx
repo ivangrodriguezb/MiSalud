@@ -103,12 +103,7 @@ export default function Inicio() {
         </div>
 
         <aside className="inicio-lado">
-          <section className="sos">
-            <Link href="/emergencia" className="sos-ficha"><Icon name="emergencia" size={24} /><span><b>Ficha de emergencia</b><small>Alergias, medicamentos y contacto</small></span></Link>
-            {tel
-              ? <a href={`tel:${tel}`} className="sos-llamar"><Icon name="telefono" size={22} /><span><b>Llamar a {nombreContacto(perfilActivo?.contacto_emergencia) || "mi contacto"}</b><small>{tel}</small></span></a>
-              : <Link href={perfilActivo ? `/perfil/familia/${perfilActivo.id}` : "/perfil"} className="sos-llamar vacio"><Icon name="telefono" size={22} /><span><b>Agrega un contacto de emergencia</b><small>Para llamarlo con un toque</small></span></Link>}
-          </section>
+
           <Tarjeta className="lado-card">
             <h2 className="lado-h">Tu actividad reciente</h2>
             {ult.data ? (
@@ -138,6 +133,13 @@ export default function Inicio() {
             <span className="sub">Gestiona los perfiles y sus permisos.</span>
             <Link href="/perfil" className="lado-link">Ver perfiles ›</Link>
           </Tarjeta>
+          <section className="tarjeta lado-card sos-card">
+            <h2 className="lado-h">En caso de emergencia</h2>
+            <Link href="/emergencia" className="sos-fila"><span className="sos-ico rojo"><Icon name="emergencia" size={20} /></span><span className="sos-txt"><b>Ficha de emergencia</b><small>Alergias, medicamentos y contacto</small></span><Icon name="abrir" size={18} /></Link>
+            {tel
+              ? <a href={`tel:${tel}`} className="sos-fila"><span className="sos-ico verde"><Icon name="telefono" size={20} /></span><span className="sos-txt"><b>Llamar a {nombreContacto(perfilActivo?.contacto_emergencia) || "mi contacto"}</b><small>{tel}</small></span><Icon name="abrir" size={18} /></a>
+              : <Link href={perfilActivo ? `/perfil/familia/${perfilActivo.id}` : "/perfil"} className="sos-fila"><span className="sos-ico verde"><Icon name="telefono" size={20} /></span><span className="sos-txt"><b>Agregar contacto de emergencia</b><small>Para llamarlo con un toque</small></span><Icon name="abrir" size={18} /></Link>}
+          </section>
         </aside>
       </div>
     </Shell>

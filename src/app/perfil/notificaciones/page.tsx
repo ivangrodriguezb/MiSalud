@@ -40,6 +40,18 @@ export default function NotificacionesPerfil() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [silencio, setSilencio] = useState({ desde: "22:00", hasta: "07:00" });
+  const [esIos, setEsIos] = useState(false);
+  const [instalada, setInstalada] = useState(false);
+  const [permiso, setPermiso] = useState<string>("default");
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      const ua = navigator.userAgent;
+      setEsIos(/iPad|iPhone|iPod/.test(ua) || (ua.includes("Mac") && "ontouchend" in document));
+      setInstalada(window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+      if ("Notification" in window) setPermiso(Notification.permission);
+    });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -48,7 +60,10 @@ export default function NotificacionesPerfil() {
         if (!response.ok) throw new Error(await responseError(response, "No se pudieron cargar las preferencias."));
         const parsed = preferencesSchema.safeParse(await response.json());
         if (!parsed.success) throw new Error("Las preferencias recibidas no son válidas.");
-        if (active) setPreferences({ ...parsed.data, silencio_desde: parsed.data.silencio_desde.slice(0, 5), silencio_hasta: parsed.data.silencio_hasta.slice(0, 5) });
+        if (active) {
+          setPreferences({ ...parsed.data, silencio_desde: parsed.data.silencio_desde.slice(0, 5), silencio_hasta: parsed.data.silencio_hasta.slice(0, 5) });
+          setSilencio({ desde: parsed.data.silencio_desde.slice(0, 5), hasta: parsed.data.silencio_hasta.slice(0, 5) });
+        }
       })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : "No se pudieron cargar las preferencias.");
@@ -81,9 +96,12 @@ export default function NotificacionesPerfil() {
         throw new Error("Este navegador no admite notificaciones push.");
       }
       const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-      if (!publicKey) throw new Error("Falta configurar la clave pública VAPID en el sitio.");
+      if (!publicKey) throw new Error("Los avisos todavía no están configurados en el sitio. Inténtalo más tarde.");
       const permission = await Notification.requestPermission();
-      if (permission !== "granted") throw new Error("Debes permitir las notificaciones en el navegador.");
+      setPermiso(permission);
+      if (permission !== "granted") throw new Error(permission === "denied"
+        ? "Las notificaciones están bloqueadas para Mi Salud. Actívalas en los ajustes del navegador (ícono del candado junto a la dirección → Notificaciones → Permitir) y vuelve a intentarlo."
+        : "Debes tocar «Permitir» cuando el navegador pregunte por las notificaciones.");
       const registration = await navigator.serviceWorker.register("/sw.js");
       const existing = await registration.pushManager.getSubscription();
       const subscription = existing ?? await registration.pushManager.subscribe({
@@ -167,28 +185,22 @@ export default function NotificacionesPerfil() {
   if (loading) return <Shell titulo="Notificaciones" back="/perfil"><Cargando /></Shell>;
   return (
     <Shell titulo="Notificaciones" back="/perfil">
-      <Titulo eyebrow="Privacidad y recordatorios" titulo="Notificaciones" texto="Elige cómo y cuándo quieres recibir recordatorios." />
+      <Titulo eyebrow="Recordatorios" titulo="Preferencias de notificaciones" texto="Elige cómo y cuándo quieres recibir tus recordatorios de medicamentos y citas." />
       {error && <Aviso tono="rojo" titulo={error} />}
       {success && <Aviso titulo={success} />}
 
       <section className="tarjeta">
         <h2>Notificaciones en este dispositivo</h2>
         <p className="sub">El texto es genérico por defecto y no muestra medicamentos, dosis, diagnósticos ni nombres de profesionales.</p>
-        <Aviso tono="azul" titulo="En iPhone o iPad" texto="Abre Mi Salud en Safari, toca Compartir → Añadir a pantalla de inicio y luego abre la app desde ese icono para activar los avisos." />
+        {esIos && !instalada && <Aviso tono="azul" titulo="En iPhone o iPad hay un paso antes" texto="Abre Mi Salud en Safari, toca Compartir → Agregar a pantalla de inicio, y luego abre la app desde ese ícono. Ahí sí podrás activar los avisos." />}
+        {permiso === "denied" && <Aviso tono="rojo" titulo="Las notificaciones están bloqueadas" texto="Actívalas en los ajustes del navegador o del celular para Mi Salud y vuelve a esta pantalla." />}
+        {preferences.push_habilitado && <Aviso titulo="Avisos activados" texto="Recibirás tus recordatorios en este dispositivo." />}
         <div className="grupo grid2">
           {!preferences.push_habilitado
             ? <Btn onClick={activarPush} disabled={busy}>Activar avisos push</Btn>
             : <Btn variant="neutro" onClick={desactivarPush} disabled={busy}>Desactivar avisos push</Btn>}
           {preferences.push_habilitado && <Btn variant="secundario" onClick={probarPush} disabled={busy}>Enviar prueba</Btn>}
         </div>
-      </section>
-
-      <section className="tarjeta">
-        <h2>Correo electrónico</h2>
-        <label className="consent-check">
-          <input type="checkbox" checked={preferences.correo_habilitado} onChange={(event) => void guardarOpciones({ ...preferences, correo_habilitado: event.target.checked })} disabled={busy} />
-          <span>Enviar recordatorios a la dirección de correo de mi cuenta.</span>
-        </label>
       </section>
 
       <section className="tarjeta">
@@ -208,9 +220,14 @@ export default function NotificacionesPerfil() {
           </select>
         </Campo>
         <div className="grupo grid2">
-          <Campo label="Silencio desde"><input type="time" value={preferences.silencio_desde} onChange={(event) => void guardarOpciones({ ...preferences, silencio_desde: event.target.value })} disabled={busy} /></Campo>
-          <Campo label="Silencio hasta"><input type="time" value={preferences.silencio_hasta} onChange={(event) => void guardarOpciones({ ...preferences, silencio_hasta: event.target.value })} disabled={busy} /></Campo>
+          <Campo label="No molestar desde"><input type="time" value={silencio.desde} onChange={(event) => setSilencio({ ...silencio, desde: event.target.value })} /></Campo>
+          <Campo label="No molestar hasta"><input type="time" value={silencio.hasta} onChange={(event) => setSilencio({ ...silencio, hasta: event.target.value })} /></Campo>
         </div>
+        <p className="sub">En ese horario no te llegarán avisos.</p>
+        {(silencio.desde !== preferences.silencio_desde || silencio.hasta !== preferences.silencio_hasta) && (
+          <Btn full icon="confirmar" disabled={busy || !/^\d{2}:\d{2}$/.test(silencio.desde) || !/^\d{2}:\d{2}$/.test(silencio.hasta)}
+            onClick={() => void guardarOpciones({ ...preferences, silencio_desde: silencio.desde, silencio_hasta: silencio.hasta })}>Guardar horario</Btn>
+        )}
       </section>
     </Shell>
   );

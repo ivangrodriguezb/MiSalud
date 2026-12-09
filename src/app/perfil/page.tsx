@@ -41,7 +41,6 @@ export default function Perfil() {
         <div className="lista">{fam.data?.map((f) => <Fila key={f.id} icono="perfil" href={`/perfil/familia/${f.id}`} titulo={f.nombre} sub={f.es_titular ? "Titular de la cuenta" : f.parentesco ?? "Familiar"} />)}</div>
       </Seccion>
       <Seccion titulo="Ajustes"><div className="lista">
-        <Fila icono="cita" href="/perfil/preferencias" titulo="Preferencias" sub="Anticipación de recordatorios" />
         <Fila icono="aviso" href="/perfil/notificaciones" titulo="Preferencias de notificaciones" sub="Avisos en el celular, horarios y silencio" />
         <Fila icono="texto" href="/perfil/accesibilidad" titulo="Accesibilidad" sub="Tamaño de texto, contraste y movimiento" />
         <Fila icono="seguridad" href="/perfil/privacidad" titulo="Privacidad y datos" sub="Exportar o eliminar tu cuenta" />
