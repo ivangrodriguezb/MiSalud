@@ -38,6 +38,12 @@ export async function proxy(request: NextRequest) {
     response.headers.set("Cache-Control", "no-store");
     return response;
   }
+  if (user && pathname === "/") {
+    const redirect = request.nextUrl.clone();
+    redirect.pathname = "/app";
+    redirect.search = "";
+    return NextResponse.redirect(redirect);
+  }
   if (user && isLogin) {
     const redirect = request.nextUrl.clone();
     redirect.pathname = "/app";
