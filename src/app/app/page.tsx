@@ -7,6 +7,7 @@ import { useAgendaData, useLoad, useUsuario } from "@/lib/hooks";
 import { dosisDelDia, medicionTexto, type Medicion } from "@/lib/agenda";
 import { cuando, encabezadoDia, estadoCita, fechaCorta, hoy, iso } from "@/lib/format";
 import { usePerfilActivo } from "@/lib/active-profile";
+import { nombreContacto, telefonoDe } from "@/lib/salud-utils";
 
 function Anillo({ pct }: { pct: number }) {
   // Arco abierto de 270° como en el diseño
@@ -35,7 +36,8 @@ function Proximo({ href, icono, tono, cuando, titulo, sub, estado }: { href: str
 }
 
 export default function Inicio() {
-  const { perfilActivoId } = usePerfilActivo();
+  const { perfilActivoId, perfilActivo } = usePerfilActivo();
+  const tel = telefonoDe(perfilActivo?.contacto_emergencia);
   const { data, loading, error } = useAgendaData();
   const u = useUsuario();
   const ult = useLoad(async (sb) => {
@@ -101,6 +103,12 @@ export default function Inicio() {
         </div>
 
         <aside className="inicio-lado">
+          <section className="sos">
+            <Link href="/emergencia" className="sos-ficha"><Icon name="emergencia" size={24} /><span><b>Ficha de emergencia</b><small>Alergias, medicamentos y contacto</small></span></Link>
+            {tel
+              ? <a href={`tel:${tel}`} className="sos-llamar"><Icon name="telefono" size={22} /><span><b>Llamar a {nombreContacto(perfilActivo?.contacto_emergencia) || "mi contacto"}</b><small>{tel}</small></span></a>
+              : <Link href={perfilActivo ? `/perfil/familia/${perfilActivo.id}` : "/perfil"} className="sos-llamar vacio"><Icon name="telefono" size={22} /><span><b>Agrega un contacto de emergencia</b><small>Para llamarlo con un toque</small></span></Link>}
+          </section>
           <Tarjeta className="lado-card">
             <h2 className="lado-h">Tu actividad reciente</h2>
             {ult.data ? (

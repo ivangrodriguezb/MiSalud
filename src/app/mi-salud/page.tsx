@@ -37,6 +37,7 @@ export default function MiSalud() {
       </Modal>
       <div className="grupo grid2">
         <Btn variant="secundario" href="/mi-salud/evolucion" icon="medicion">Ver evolución</Btn>
+        <Btn variant="secundario" href="/resumen" icon="documento">Resumen para el médico</Btn>
         <Btn variant="secundario" href="/historial" icon="documento">Abrir historial médico</Btn>
       </div>
     </Shell>

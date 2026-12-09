@@ -11,6 +11,8 @@ const HERRAMIENTAS: { href: string; label: string; icon: IconName }[] = [
   { href: "/calendario", label: "Calendario", icon: "cita" },
   { href: "/notificaciones", label: "Notificaciones", icon: "aviso" },
   { href: "/historial", label: "Historial médico", icon: "documento" },
+  { href: "/resumen", label: "Resumen para el médico", icon: "grafica" },
+  { href: "/emergencia", label: "Ficha de emergencia", icon: "emergencia" },
 ];
 
 const TABS: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [

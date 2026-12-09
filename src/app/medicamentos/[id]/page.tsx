@@ -7,6 +7,7 @@ import { useAgendaData } from "@/lib/hooks";
 import { dosisDelDia } from "@/lib/agenda";
 import { getSupabase } from "@/lib/supabase";
 import { hoy } from "@/lib/format";
+import { diasRestantes } from "@/lib/salud-utils";
 import { usePerfilActivo } from "@/lib/active-profile";
 
 export default function Detalle() {
@@ -25,10 +26,20 @@ export default function Detalle() {
   async function marcar(hora: string, estado: "tomada" | "omitida") {
     const sb = getSupabase();
     const { data: { user } } = await sb.auth.getUser(); if (!user) return;
+    const previa = dosis.find((x) => x.hora === hora)?.estado;
     await sb.from("tomas").upsert({ user_id: user.id, perfil_id: perfilActivoId, medicamento_id: id, fecha: hoy(), hora, estado, registrada_en: new Date().toISOString() }, { onConflict: "medicamento_id,fecha,hora" });
+    if (estado === "tomada" && previa !== "tomada" && med && med.cantidad != null && med.cantidad > 0) {
+      await sb.from("medicamentos").update({ cantidad: med.cantidad - 1 }).eq("id", id).eq("perfil_id", perfilActivoId);
+    }
     if (estado === "tomada") router.push(`/listo?tipo=dosis&id=${id}&hora=${hora}`); else { setOmitir(null); recargar(); }
   }
-  async function deshacer(hora: string) { await getSupabase().from("tomas").delete().eq("medicamento_id", id).eq("fecha", hoy()).eq("hora", hora).eq("perfil_id", perfilActivoId); recargar(); }
+  async function deshacer(hora: string) {
+    const sb = getSupabase();
+    const previa = dosis.find((x) => x.hora === hora)?.estado;
+    await sb.from("tomas").delete().eq("medicamento_id", id).eq("fecha", hoy()).eq("hora", hora).eq("perfil_id", perfilActivoId);
+    if (previa === "tomada" && med && med.cantidad != null) await sb.from("medicamentos").update({ cantidad: med.cantidad + 1 }).eq("id", id).eq("perfil_id", perfilActivoId);
+    recargar();
+  }
   async function eliminarDefinitivo() { await getSupabase().from("medicamentos").delete().eq("id", id).eq("perfil_id", perfilActivoId); router.replace("/medicamentos"); }
   async function eliminar() { await getSupabase().from("medicamentos").update({ activo: false }).eq("id", id).eq("perfil_id", perfilActivoId); router.replace("/medicamentos"); }
 
@@ -39,6 +50,7 @@ export default function Detalle() {
         <h1 style={{ fontSize: 28 }}>{med.nombre} · {med.dosis} {med.unidad}</h1>
         <p className="sub">{med.medico ? `${med.medico} · ` : ""}{med.fecha_fin ? `Hasta ${med.fecha_fin}` : "Tratamiento permanente"}</p>
         {med.instrucciones && <p className="sub">{med.instrucciones}</p>}
+        {med.cantidad != null && <p className={`sub${(diasRestantes(med) ?? 99) <= 7 ? " texto-alerta" : ""}`}>Quedan <b>{med.cantidad}</b> unidades · alcanzan para unos {diasRestantes(med)} días</p>}
         {pend && <p style={{ fontWeight: 700 }}>{pend.hora} · Pendiente</p>}
       </Tarjeta>
       {pend && <><Btn full icon="confirmar" onClick={() => marcar(pend.hora, "tomada")}>Marcar como tomada</Btn><Btn full variant="neutro" onClick={() => setOmitir(pend.hora)}>Registrar como omitida</Btn></>}
