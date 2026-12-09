@@ -71,7 +71,7 @@ export default function Login() {
         router.replace("/app");
         router.refresh();
       } else {
-        setMsg({ t: "Cuenta creada. Revisa tu correo y pulsa “Confirmar mi cuenta” para activarla.", tono: "verde" });
+        setMsg({ t: "Cuenta creada. Ya puedes iniciar sesión con tu correo y contraseña.", tono: "verde" });
       }
     } catch {
       setMsg({ t: "No pudimos completar la solicitud. Inténtalo de nuevo más tarde.", tono: "rojo" });

@@ -9,11 +9,11 @@ const funciones: Funcion[] = [
   { id: "citas", titulo: "Citas médicas", corto: "Nunca más una cita olvidada", icono: "cita", color: "lima",
     texto: "Crea, edita y confirma citas. Adjunta documentos y registra resultados e indicaciones para tenerlos a mano en la próxima consulta.",
     puntos: ["Fecha, hora, médico y lugar", "Resultados e indicaciones de cada cita", "Estado: programada, confirmada o realizada"],
-    demo: { etiqueta: "PRÓXIMA CITA", titulo: "Control de medicina general", filas: [["Mañana", "9:00 a. m."], ["Profesional", "Dra. Pérez"], ["Estado", "Confirmada ✓"]] } },
+    demo: { etiqueta: "PRÓXIMA CITA", titulo: "Control de medicina general", filas: [["Mañana", "9:00 a. m."], ["Profesional", "Dra. Pérez"], ["Estado", "Confirmada"]] } },
   { id: "medicamentos", titulo: "Medicamentos", corto: "Cada dosis, a su hora", icono: "dosis", color: "coral",
     texto: "Organiza horarios y dosis, marca cada toma u omisión y revisa existencias e historial. Mira de un vistazo qué llevas del día.",
     puntos: ["Dosis, unidad y horarios", "Marca cada toma u omisión", "Aviso cuando quedan pocas existencias"],
-    demo: { etiqueta: "HOY", titulo: "Tus dosis del día", filas: [["08:00", "Tomada ✓"], ["14:00", "Tomada ✓"], ["20:00", "Pendiente"]] } },
+    demo: { etiqueta: "HOY", titulo: "Tus dosis del día", filas: [["08:00", "Tomada"], ["14:00", "Tomada"], ["20:00", "Pendiente"]] } },
   { id: "mediciones", titulo: "Mi salud", corto: "Tus números, con contexto", icono: "medicion", color: "turquesa",
     texto: "Registra presión arterial, glucosa, peso, saturación, temperatura y pulso. Consulta su evolución en gráficas fáciles de leer.",
     puntos: ["6 tipos de medición", "Gráficas de evolución", "Fecha y hora de cada registro"],
@@ -34,13 +34,13 @@ const funciones: Funcion[] = [
 
 const pasos = [
   { n: "1", t: "Crea tu cuenta", d: "Nombre, correo y contraseña. Toma menos de un minuto." },
-  { n: "2", t: "Confirma tu correo", d: "Abre el mensaje que te llega y activa tu cuenta." },
+  { n: "2", t: "Crea los perfiles", d: "Tu perfil y, si cuidas a alguien, el de tus familiares." },
   { n: "3", t: "Registra lo importante", d: "Empieza con una cita, un medicamento o una medición." },
   { n: "4", t: "Consulta cuando quieras", d: "Desde el celular o la computadora, a cualquier hora." },
 ];
 
 const preguntas = [
-  { p: "¿Cómo empiezo?", r: "Toca Crear mi cuenta, escribe tu nombre, correo y contraseña, y confirma el mensaje que te llega al correo. Después ya puedes registrar tu primera cita, medicamento o medición." },
+  { p: "¿Cómo empiezo?", r: "Toca Crear mi cuenta, escribe tu nombre, correo y contraseña, y entras de una vez. Después ya puedes registrar tu primera cita, medicamento o medición." },
   { p: "¿Quién puede ver mi información?", r: "Solo tú, después de iniciar sesión. Cada cuenta está protegida con controles de acceso y tus documentos se guardan en almacenamiento privado. Esta página pública no muestra ningún dato tuyo." },
   { p: "¿Puedo llevar la salud de mis papás o mis hijos?", r: "Sí. Desde tu perfil puedes crear perfiles familiares, cada uno con sus propios registros, siempre que tengas autorización de esa persona." },
   { p: "¿La app me dice qué hacer con mi tratamiento?", r: "No. Mi Salud te ayuda a organizar y consultar tu información, pero no diagnostica ni recomienda cambios. Para cualquier decisión, habla con tu profesional de salud." },
@@ -151,7 +151,7 @@ export default function LandingPage() {
           </nav>
           <div className="lx-header-cta">
             <Link className="lx-link-login" href="/login">Iniciar sesión</Link>
-            <Link className="btn btn-principal lx-btn-sm" href="/app">Abrir la app <span aria-hidden="true">↗</span></Link>
+            <Link className="btn btn-principal lx-btn-sm" href="/app">Abrir la app <Icon name="externo" size={18} /></Link>
           </div>
           <button className={`lx-burger${menu ? " open" : ""}`} aria-label={menu ? "Cerrar menú" : "Abrir menú"} aria-expanded={menu} aria-controls="lx-menu" onClick={() => setMenu(!menu)}>
             <span /><span /><span />
@@ -164,7 +164,7 @@ export default function LandingPage() {
             </a>
           ))}
           <div className="lx-menu-cta">
-            <Link className="btn btn-principal full" href="/app" onClick={() => setMenu(false)}>Abrir la app ↗</Link>
+            <Link className="btn btn-principal full" href="/app" onClick={() => setMenu(false)}>Abrir la app</Link>
             <Link className="btn btn-secundario full" href="/login?modo=crear" onClick={() => setMenu(false)}>Crear mi cuenta</Link>
           </div>
         </div>
@@ -179,10 +179,10 @@ export default function LandingPage() {
             <h1>Tu salud, <span className="lx-grad">más cerca y en orden.</span></h1>
             <p className="lx-lead">Organiza tus <b>citas</b>, <b>medicamentos</b> y <b>registros de salud</b>, y los de tu familia, en un solo lugar. Sabes qué toca hoy y llegas organizado a cada consulta.</p>
             <div className="lx-actions">
-              <Link className="btn btn-principal lx-btn-lg" href="/app">Abrir la app <span aria-hidden="true">↗</span></Link>
+              <Link className="btn btn-principal lx-btn-lg" href="/app">Abrir la app <Icon name="externo" size={18} /></Link>
               <Link className="btn lx-btn-ghost lx-btn-lg" href="/login?modo=crear">Crear mi cuenta</Link>
             </div>
-            <a className="lx-guia-link" href="#instalar"><span aria-hidden="true">↓</span> Cómo agregar el acceso</a>
+            <a className="lx-guia-link" href="#instalar"><Icon name="abajo" size={16} /> Cómo agregar el acceso</a>
           </div>
 
           <div ref={deviceRef} className="landing-device-wrap lx-device-wrap" onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar}>
@@ -194,7 +194,7 @@ export default function LandingPage() {
               <div className="lx-dev-agenda">
                 <p>Hoy en tu agenda</p>
                 <div className="lx-dev-item"><span className="lx-dev-ico lima"><Icon name="cita" size={15} /></span><div><strong>Cita médica</strong><small>10:30 a. m.</small></div></div>
-                <div className="lx-dev-item"><span className="lx-dev-ico sol"><Icon name="dosis" size={15} /></span><div><strong>Medicamento</strong><small>8:00 a. m. · Tomado</small></div><span className="device-check">✓</span></div>
+                <div className="lx-dev-item"><span className="lx-dev-ico sol"><Icon name="dosis" size={15} /></span><div><strong>Medicamento</strong><small>8:00 a. m. · Tomado</small></div><span className="device-check"><Icon name="confirmar" size={14} /></span></div>
               </div>
               <div className="lx-device-ring">
                 <div className="lx-mini-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" /><circle className="on" cx="22" cy="22" r="18" /></svg><b>67%</b></div>
@@ -215,8 +215,8 @@ export default function LandingPage() {
         <div className="lx-marquee-track">
           {[0, 1].map((k) => (
             <div key={k} className="lx-marquee-set">
-              <span>Citas médicas</span><i>✦</i><span>Medicamentos</span><i>✦</i><span>Presión arterial</span><i>✦</i><span>Glucosa</span><i>✦</i>
-              <span>Peso</span><i>✦</i><span>Historial</span><i>✦</i><span>Perfiles familiares</span><i>✦</i><span>Recordatorios</span><i>✦</i>
+              <span>Citas médicas</span><i aria-hidden="true"><Icon name="destello" size={14} /></i><span>Medicamentos</span><i aria-hidden="true"><Icon name="destello" size={14} /></i><span>Presión arterial</span><i aria-hidden="true"><Icon name="destello" size={14} /></i><span>Glucosa</span><i aria-hidden="true"><Icon name="destello" size={14} /></i>
+              <span>Peso</span><i aria-hidden="true"><Icon name="destello" size={14} /></i><span>Historial</span><i aria-hidden="true"><Icon name="destello" size={14} /></i><span>Perfiles familiares</span><i aria-hidden="true"><Icon name="destello" size={14} /></i><span>Recordatorios</span><i aria-hidden="true"><Icon name="destello" size={14} /></i>
             </div>
           ))}
         </div>
@@ -240,32 +240,32 @@ export default function LandingPage() {
           <div className="lx-compare-card antes">
             <p className="lx-tag">Antes</p>
             <ul>
-              <li>😵 Fórmulas y órdenes perdidas</li>
-              <li>⏰ “¿Ya me tomé la pastilla?”</li>
-              <li>📝 Mediciones en papelitos</li>
-              <li>🤷 Llegar a la cita sin datos</li>
+              <li><span className="lx-x"><Icon name="cerrar" size={14} /></span>Fórmulas y órdenes perdidas</li>
+              <li><span className="lx-x"><Icon name="cerrar" size={14} /></span>“¿Ya me tomé la pastilla?”</li>
+              <li><span className="lx-x"><Icon name="cerrar" size={14} /></span>Mediciones en papelitos</li>
+              <li><span className="lx-x"><Icon name="cerrar" size={14} /></span>Llegar a la cita sin datos</li>
             </ul>
           </div>
-          <div className="lx-compare-arrow" aria-hidden="true">→</div>
+          <div className="lx-compare-arrow" aria-hidden="true"><Icon name="derecha" size={40} /></div>
           <div className="lx-compare-card despues">
             <p className="lx-tag">Con Mi Salud</p>
             <ul>
-              <li>✅ Todo guardado y ordenado</li>
-              <li>✅ Cada toma marcada a su hora</li>
-              <li>✅ Gráficas de tu evolución</li>
-              <li>✅ Tu historial listo para mostrar</li>
+              <li><span className="lx-ok"><Icon name="confirmar" size={14} /></span>Todo guardado y ordenado</li>
+              <li><span className="lx-ok"><Icon name="confirmar" size={14} /></span>Cada toma marcada a su hora</li>
+              <li><span className="lx-ok"><Icon name="confirmar" size={14} /></span>Gráficas de tu evolución</li>
+              <li><span className="lx-ok"><Icon name="confirmar" size={14} /></span>Tu historial listo para mostrar</li>
             </ul>
           </div>
         </div>
 
         <div className="lx-audience">
           {[
-            { e: "🙋", t: "Para ti", d: "Lleva el control de tus citas, tratamientos y mediciones sin depender de la memoria.", c: "lima" },
-            { e: "🤝", t: "Para quien cuida", d: "Si acompañas a tus papás, a tu pareja o a tus hijos, maneja sus perfiles desde tu misma cuenta.", c: "coral" },
-            { e: "👵", t: "Para adultos mayores", d: "Letra grande, alto contraste y botones claros. Se ajusta desde Perfil → Accesibilidad.", c: "turquesa" },
+            { e: "perfil" as IconName, t: "Para ti", d: "Lleva el control de tus citas, tratamientos y mediciones sin depender de la memoria.", c: "lima" },
+            { e: "manos" as IconName, t: "Para quien cuida", d: "Si acompañas a tus papás, a tu pareja o a tus hijos, maneja sus perfiles desde tu misma cuenta.", c: "coral" },
+            { e: "texto" as IconName, t: "Para adultos mayores", d: "Letra grande, alto contraste y botones claros. Se ajusta desde Perfil → Accesibilidad.", c: "turquesa" },
           ].map((a, i) => (
             <article key={a.t} className={`lx-aud ${a.c}`} data-reveal style={{ transitionDelay: `${i * 0.08}s` }}>
-              <span className="lx-aud-emoji" aria-hidden="true">{a.e}</span>
+              <span className="lx-aud-emoji" aria-hidden="true"><Icon name={a.e} size={26} /></span>
               <h3>{a.t}</h3>
               <p>{a.d}</p>
             </article>
@@ -304,7 +304,7 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
-        <p className="feature-footnote">✓ Consulta tus avisos y recordatorios dentro de Mi Salud.</p>
+        <p className="feature-footnote"><Icon name="confirmar" size={16} /> Consulta tus avisos y recordatorios dentro de Mi Salud.</p>
       </section>
 
       {/* CÓMO FUNCIONA */}
@@ -324,7 +324,7 @@ export default function LandingPage() {
           ))}
         </ol>
         <div className="lx-center" data-reveal>
-          <Link className="btn btn-principal lx-btn-lg" href="/login?modo=crear">Empezar ahora <span aria-hidden="true">→</span></Link>
+          <Link className="btn btn-principal lx-btn-lg" href="/login?modo=crear">Empezar ahora <Icon name="derecha" size={18} /></Link>
         </div>
       </section>
 
@@ -345,9 +345,9 @@ export default function LandingPage() {
             <p className="eyebrow">A tu manera</p>
             <h3>Una app más fácil de usar</h3>
             <p>Ajusta cómo ves y usas Mi Salud desde Perfil → Accesibilidad:</p>
-            <div className="lx-acces-op"><span>Aa</span>Texto grande</div>
-            <div className="lx-acces-op"><span>◐</span>Alto contraste</div>
-            <div className="lx-acces-op"><span>⇥</span>Reducir movimiento</div>
+            <div className="lx-acces-op"><span><Icon name="texto" size={16} /></span>Texto grande</div>
+            <div className="lx-acces-op"><span><Icon name="contraste" size={16} /></span>Alto contraste</div>
+            <div className="lx-acces-op"><span><Icon name="movimiento" size={16} /></span>Reducir movimiento</div>
           </div>
         </div>
       </section>
@@ -361,7 +361,7 @@ export default function LandingPage() {
         </div>
         <div className="install-platforms">
           <article className="install-platform" data-reveal>
-            <div className="lx-inst-h"><span className="lima">⇪</span><div><p className="eyebrow">iPhone</p><h3>Safari</h3></div></div>
+            <div className="lx-inst-h"><span className="lima"><Icon name="compartir" size={22} /></span><div><p className="eyebrow">iPhone</p><h3>Safari</h3></div></div>
             <ol className="lx-pasos">
               <li>Abre Mi Salud en Safari.</li>
               <li>Toca <strong>Compartir</strong> y elige <strong>Agregar a pantalla de inicio</strong>.</li>
@@ -369,7 +369,7 @@ export default function LandingPage() {
             </ol>
           </article>
           <article className="install-platform" data-reveal>
-            <div className="lx-inst-h"><span className="sol">⋮</span><div><p className="eyebrow">Android</p><h3>Chrome</h3></div></div>
+            <div className="lx-inst-h"><span className="sol"><Icon name="puntos" size={22} /></span><div><p className="eyebrow">Android</p><h3>Chrome</h3></div></div>
             <ol className="lx-pasos">
               <li>Abre Mi Salud en Chrome.</li>
               <li>Toca el menú de tres puntos y elige <strong>Agregar a la pantalla principal</strong> o <strong>Instalar app</strong>, según la opción que aparezca.</li>
@@ -403,7 +403,7 @@ export default function LandingPage() {
         <h2>Tu salud, más a mano.</h2>
         <p>Abre Mi Salud desde tu navegador. Si aún no tienes cuenta, créala en un minuto.</p>
         <div className="lx-actions lx-center">
-          <Link className="btn btn-principal lx-btn-lg" href="/app">Abrir la app <span aria-hidden="true">↗</span></Link>
+          <Link className="btn btn-principal lx-btn-lg" href="/app">Abrir la app <Icon name="externo" size={18} /></Link>
           <Link className="btn lx-btn-ghost lx-btn-lg" href="/login?modo=crear">Crear mi cuenta</Link>
         </div>
       </section>
@@ -413,7 +413,7 @@ export default function LandingPage() {
           <div className="lx-footer-about">
             <Link href="/" className="landing-brand"><span className="marca-ico lx-logo"><Icon name="salud" /></span><span>Mi Salud</span></Link>
             <p>Mi Salud te ayuda a organizar tu información y la de tu familia. No sustituye a un profesional de la salud.</p>
-            <Link className="btn btn-principal lx-btn-sm" href="/app">Abrir la app <span aria-hidden="true">↗</span></Link>
+            <Link className="btn btn-principal lx-btn-sm" href="/app">Abrir la app <Icon name="externo" size={18} /></Link>
           </div>
           <nav className="lx-footer-col" aria-label="Producto">
             <strong>Producto</strong>
@@ -439,7 +439,7 @@ export default function LandingPage() {
         </div>
         <div className="lx-footer-bottom">
           <span>© {new Date().getFullYear()} Mi Salud · Uso personal · No sustituye la atención médica.</span>
-          <a href="#" className="lx-top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Volver arriba ↑</a>
+          <a href="#" className="lx-top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Volver arriba</a>
         </div>
       </footer>
     </main>

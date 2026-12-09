@@ -162,7 +162,7 @@ h1,h2,p{margin:0}
 .landing-lead{max-width:540px;font-size:19px;line-height:1.6;color:var(--tinta2)}
 .landing-actions{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .landing-benefits{display:flex;flex-direction:column;gap:8px;padding:0;margin:3px 0 0;list-style:none;color:var(--tinta2);font-size:13px}
-.landing-benefits li:before{content:"✓";margin-right:8px;color:var(--accion);font-weight:800}
+.landing-benefits li:before{content:"";margin-right:8px;color:var(--accion);font-weight:800}
 .landing-benefitbar{max-width:1132px;margin:0 auto 34px;padding:18px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;border:1px solid var(--borde);border-radius:18px;background:linear-gradient(110deg,#fff 0%,#eff8e6 52%,#fff 100%)}
 .landing-benefitbar>div{display:flex;flex-direction:column;gap:3px;padding-left:16px;border-left:3px solid var(--lima)}
 .landing-benefitbar strong{color:var(--oceano);font-size:14px}
@@ -342,8 +342,8 @@ html[data-tema="oscuro"] .selector-perfil option{background:#171f15;color:var(--
 .theme-reveal{position:fixed;inset:0;z-index:1000;pointer-events:none;clip-path:circle(0 at var(--theme-origin-x) var(--theme-origin-y));animation:theme-unveil 1.05s cubic-bezier(.22,.75,.22,1) forwards;will-change:clip-path,opacity}
 .theme-reveal.day{background:radial-gradient(circle at 72% 24%,#fffde8 0,#fff2a6 13%,#dff3e5 58%,#f5f8ee 100%)}
 .theme-reveal.night{background:radial-gradient(circle at 72% 24%,#3b4b73 0,#202e49 22%,#14231e 62%,#10170f 100%)}
-.theme-reveal::after{position:absolute;left:var(--theme-origin-x);top:var(--theme-origin-y);content:"☀";font-size:clamp(64px,12vw,120px);line-height:1;color:#fff4ad;text-shadow:0 0 18px #ffe46a,0 0 56px #fff2a6;transform:translate(-50%,-50%);animation:celestial-rise .9s cubic-bezier(.16,1,.3,1) both}
-.theme-reveal.night::after{content:"☾";color:#e2e8ff;text-shadow:0 0 20px #c5d3ff,0 0 58px #8495d0}
+.theme-reveal::after{position:absolute;left:var(--theme-origin-x);top:var(--theme-origin-y);content:"";width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#fff4ad,#ffe46a 60%,transparent 72%);font-size:clamp(64px,12vw,120px);line-height:1;color:#fff4ad;text-shadow:0 0 18px #ffe46a,0 0 56px #fff2a6;transform:translate(-50%,-50%);animation:celestial-rise .9s cubic-bezier(.16,1,.3,1) both}
+.theme-reveal.night::after{background:radial-gradient(circle at 35% 35%,#e2e8ff,#8495d0 60%,transparent 72%);color:#e2e8ff;text-shadow:0 0 20px #c5d3ff,0 0 58px #8495d0}
 @keyframes theme-unveil{0%{clip-path:circle(0 at var(--theme-origin-x) var(--theme-origin-y));opacity:.96}68%{clip-path:circle(150vmax at var(--theme-origin-x) var(--theme-origin-y));opacity:.78}100%{clip-path:circle(150vmax at var(--theme-origin-x) var(--theme-origin-y));opacity:0}}
 @keyframes celestial-rise{0%{opacity:0;scale:.25;translate:0 35px;rotate:-25deg}45%{opacity:1;scale:1.15;translate:0 -8px;rotate:8deg}100%{opacity:0;scale:1.5;translate:0 -46px;rotate:0deg}}
 
@@ -815,3 +815,16 @@ html[data-tema="oscuro"] .side-usuario{background:#1a2a19}
 html[data-tema="oscuro"] .recordatorio{background:#4c5421;color:#fff8c9;border-color:#4c5421}
 html[data-tema="oscuro"] .recordatorio>span,html[data-tema="oscuro"] .recordatorio .lado-link,html[data-tema="oscuro"] .recordatorio .lado-h{color:#fff8c9}
 .plan-hoy .anillo .anillo-pie{color:#d3e9d7;font-size:11px;max-width:none}
+
+.lx-compare-card li{display:flex;align-items:center;gap:10px}
+.lx-x,.lx-ok{width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center}
+.lx-x{background:#f6e1d8;color:#b4452a}.lx-ok{background:var(--lima);color:#133d31}
+.lx-aud-emoji{width:54px;height:54px;border-radius:16px;display:grid!important;place-items:center}
+.lx-aud.lima .lx-aud-emoji{background:#ecfdc9;color:#3d7a0c}.lx-aud.coral .lx-aud-emoji{background:#ffe3d8;color:#c2410c}.lx-aud.turquesa .lx-aud-emoji{background:#d3f7ef;color:#0c8a77}
+.lx-marquee i{display:inline-flex;align-items:center}
+.lx-compare-arrow{display:grid;place-items:center}
+.feature-footnote{display:flex;align-items:center;gap:6px;justify-content:center}
+.lx-guia-link svg{animation:bob 1.4s ease-in-out infinite}
+.badge{display:inline-flex;align-items:center;gap:4px}
+.theme-symbol{display:grid;place-items:center}
+.lx-inst-h>span{color:inherit}

@@ -31,7 +31,7 @@ export function agendaDelDia(fecha: string, citas: Cita[], meds: Medicamento[], 
   citas.filter((c) => c.fecha === fecha && c.estado !== "cancelada").forEach((c) =>
     items.push({ key: "c" + c.id, hora: hhmm(c.hora), titulo: c.motivo || "Cita médica", sub: `Cita médica · ${c.medico}`, tipo: "Cita", estado: c.estado === "confirmada" ? "Confirmada" : c.estado === "realizada" ? "Realizada" : "Programada", href: `/citas/${c.id}` }));
   dosisDelDia(meds, tomas, fecha).forEach((d) =>
-    items.push({ key: "d" + d.key, hora: d.hora, titulo: d.med.nombre, sub: `Medicamento · ${d.med.dosis ?? ""} ${d.med.unidad}`, tipo: "Medicamento", estado: d.estado === "tomada" ? "✓ Tomada" : d.estado === "omitida" ? "Omitida" : "Pendiente", href: `/medicamentos/${d.med.id}` }));
+    items.push({ key: "d" + d.key, hora: d.hora, titulo: d.med.nombre, sub: `Medicamento · ${d.med.dosis ?? ""} ${d.med.unidad}`, tipo: "Medicamento", estado: d.estado === "tomada" ? "Tomada" : d.estado === "omitida" ? "Omitida" : "Pendiente", href: `/medicamentos/${d.med.id}` }));
   eventos.filter((e) => e.fecha === fecha).forEach((e) =>
     items.push({ key: "e" + e.id, hora: hhmm(e.hora), titulo: e.titulo, sub: e.detalle || e.tipo, tipo: e.tipo as TipoEv, estado: "", href: "/notificaciones" }));
   return items.sort((a, b) => a.hora.localeCompare(b.hora));

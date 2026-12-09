@@ -72,7 +72,7 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
               </label>}
               <button className="theme-toggle" type="button" onClick={alternarTema} aria-label={prefs.tema_oscuro ? "Activar modo día" : "Activar modo noche"} title={prefs.tema_oscuro ? "Modo día" : "Modo noche"}>
                 <span key={prefs.tema_oscuro ? "sun" : "moon"} className={`theme-symbol ${prefs.tema_oscuro ? "is-sun" : "is-moon"}`} aria-hidden="true">
-                  {prefs.tema_oscuro ? "☀" : "☾"}
+                  {prefs.tema_oscuro ? <Icon name="sol" size={20} /> : <Icon name="luna" size={20} />}
                 </span>
               </button>
             </>
@@ -87,7 +87,7 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
               </label>}
               <button className="theme-toggle" type="button" onClick={alternarTema} aria-label={prefs.tema_oscuro ? "Activar modo día" : "Activar modo noche"} title={prefs.tema_oscuro ? "Modo día" : "Modo noche"}>
                 <span key={prefs.tema_oscuro ? "sun" : "moon"} className={`theme-symbol ${prefs.tema_oscuro ? "is-sun" : "is-moon"}`} aria-hidden="true">
-                  {prefs.tema_oscuro ? "☀" : "☾"}
+                  {prefs.tema_oscuro ? <Icon name="sol" size={20} /> : <Icon name="luna" size={20} />}
                 </span>
               </button>
               <Link href="/notificaciones" className="chip-aviso" aria-label="Avisos"><Icon name="aviso" size={17} /><span className="chip-aviso-text">Avisos</span></Link>

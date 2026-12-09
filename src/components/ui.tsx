@@ -11,7 +11,7 @@ export function Btn({ variant = "principal", href, onClick, children, type = "bu
 }
 
 export function Badge({ children, tono = "azul" }: { children: React.ReactNode; tono?: "azul" | "verde" | "rojo" | "gris" }) {
-  return <span className={`badge badge-${tono}`}>{children}</span>;
+  return <span className={`badge badge-${tono}`}>{tono === "verde" && <Icon name="confirmar" size={13} />}{children}</span>;
 }
 export const tonoEstado = (e: string): "azul" | "verde" | "rojo" | "gris" => {
   const s = e.toLowerCase();

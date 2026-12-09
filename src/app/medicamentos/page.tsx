@@ -16,7 +16,7 @@ export default function Medicamentos() {
       <Titulo eyebrow="Seguimiento diario" titulo="Medicamentos" texto="Organiza tus tomas de hoy y tus tratamientos." accion={<Btn href="/medicamentos/nuevo" icon="anadir">Nuevo medicamento</Btn>} />
       {loading && <Cargando />}{error && <ErrorMsg texto={error} />}
       <Seccion titulo={`Hoy · ${diaLargo(d)} ${d.getDate()}`}><div className="lista">
-        {dosis.map((x) => <Fila key={x.key} href={`/medicamentos/${x.med.id}`} titulo={`${x.hora} · Dosis ${x.hora < "12:00" ? "de la mañana" : "de la noche"}`} sub={`${x.med.nombre} · ${x.med.dosis ?? ""} ${x.med.unidad}`} estado={x.estado === "tomada" ? "✓ Tomada" : x.estado === "omitida" ? "Omitida" : "Pendiente"} />)}
+        {dosis.map((x) => <Fila key={x.key} href={`/medicamentos/${x.med.id}`} titulo={`${x.hora} · Dosis ${x.hora < "12:00" ? "de la mañana" : "de la noche"}`} sub={`${x.med.nombre} · ${x.med.dosis ?? ""} ${x.med.unidad}`} estado={x.estado === "tomada" ? "Tomada" : x.estado === "omitida" ? "Omitida" : "Pendiente"} />)}
         {data && !dosis.length && <Vacio titulo="Sin tomas programadas hoy" icono="dosis" />}
       </div></Seccion>
       <Seccion titulo="Tratamientos activos"><div className="lista">

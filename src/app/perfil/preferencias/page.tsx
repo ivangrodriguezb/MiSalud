@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 import { useEffect, useState } from "react";
 import { Shell } from "@/components/Shell";
 import { Aviso, Titulo } from "@/components/ui";
@@ -15,7 +16,7 @@ export default function Preferencias() {
   return (
     <Shell titulo="Preferencias" back="/perfil">
       <Titulo eyebrow="Recordatorios" titulo="Antelación de avisos" texto="Elige cuándo quieres recibir tus recordatorios." />
-      <div className="modal-acc">{OPC.map((o) => <button key={o} className={`opcion${sel === o ? " sel" : ""}`} onClick={() => elegir(o)}>{o}{sel === o && " ✓"}</button>)}</div>
+      <div className="modal-acc">{OPC.map((o) => <button key={o} className={`opcion${sel === o ? " sel" : ""}`} onClick={() => elegir(o)}>{o}{sel === o && <Icon name="confirmar" size={18} />}</button>)}</div>
       {ok && <Aviso titulo="Preferencia guardada" />}
     </Shell>
   );

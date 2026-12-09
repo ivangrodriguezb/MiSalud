@@ -34,6 +34,6 @@ export const fechaHora = (ts: string) => {
 };
 export const edad = (s?: string | null) => (s ? `${fechaLarga(s)}` : "—");
 export const estadoCita: Record<string, string> = {
-  programada: "Programada", confirmada: "✓ Confirmada", realizada: "Realizada", cancelada: "Cancelada",
+  programada: "Programada", confirmada: "Confirmada", realizada: "Realizada", cancelada: "Cancelada",
 };
 export const toLocalInput = (d = new Date()) => `${iso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;

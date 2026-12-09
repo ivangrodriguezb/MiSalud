@@ -40,7 +40,7 @@ export default function Detalle() {
       </Tarjeta>
       {pend && <><Btn full icon="confirmar" onClick={() => marcar(pend.hora, "tomada")}>Marcar como tomada</Btn><Btn full variant="neutro" onClick={() => setOmitir(pend.hora)}>Registrar como omitida</Btn></>}
       <Seccion titulo="Historial de administración"><div className="lista">
-        {dosis.map((d) => <Fila key={d.key} titulo={`${d.hora} · Dosis ${d.hora < "12:00" ? "de la mañana" : "de la noche"}`} sub={`${med.nombre} · ${med.dosis} ${med.unidad}`} estado={d.estado === "tomada" ? "✓ Tomada" : d.estado === "omitida" ? "Omitida" : "Pendiente"} />)}
+        {dosis.map((d) => <Fila key={d.key} titulo={`${d.hora} · Dosis ${d.hora < "12:00" ? "de la mañana" : "de la noche"}`} sub={`${med.nombre} · ${med.dosis} ${med.unidad}`} estado={d.estado === "tomada" ? "Tomada" : d.estado === "omitida" ? "Omitida" : "Pendiente"} />)}
       </div></Seccion>
       <Btn full variant="peligro" onClick={() => setBorrar(true)}>Archivar tratamiento</Btn>
       <Modal abierto={!!omitir} titulo="¿Omitir esta dosis?" texto="Quedará registrada como omitida. Consulta a tu profesional de salud si tienes dudas." onCerrar={() => setOmitir(null)}>
