@@ -58,8 +58,8 @@ export async function POST(request: NextRequest) {
         nombre: parsed.data.nombre,
         consentimiento_terminos: true,
         consentimiento_salud: true,
-        version_terminos: "borrador-2026-12",
-        version_datos: "borrador-2026-12",
+        version_terminos: "2026-12-09",
+        version_datos: "2026-12-09",
       },
     },
   });

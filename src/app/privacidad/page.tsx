@@ -1,22 +1,44 @@
 import Link from "next/link";
+import { RESPONSABLE as R } from "@/lib/legal";
+
+export const metadata = { title: "Política de privacidad" };
 
 export default function AvisoPrivacidad() {
   return (
     <main className="legal-page">
       <Link href="/" className="legal-back">← Mi Salud</Link>
-      <p className="eyebrow">Borrador para revisión legal</p>
-      <h1>Política de privacidad</h1>
-      <p>Responsable: [RAZÓN SOCIAL], NIT [NIT]. Contacto para consultas y solicitudes: [CORREO DE CONTACTO]. Este texto es un borrador y debe revisarse antes de publicar el servicio.</p>
-      <h2>Información tratada</h2>
-      <p>Mi Salud puede almacenar datos de cuenta y la información que la persona usuaria decida registrar, incluidos datos sensibles relacionados con citas, medicamentos, mediciones, antecedentes y documentos de salud.</p>
-      <h2>Finalidades y autorización</h2>
-      <p>La información se utiliza para ofrecer las funciones de organización solicitadas por la persona usuaria. Los datos de salud solo deben registrarse después de otorgar autorización expresa. No usamos estos datos para diagnosticar ni para publicidad.</p>
-      <h2>Derechos</h2>
-      <p>La persona titular puede solicitar consulta, actualización, corrección o supresión, y revocar la autorización cuando proceda, mediante [CORREO DE CONTACTO]. También puede revisar las opciones de privacidad dentro de su cuenta.</p>
-      <h2>Conservación y seguridad</h2>
-      <p>Los datos se conservan mientras sean necesarios para prestar el servicio o cumplir obligaciones aplicables. Se aplican controles de acceso, pero ningún servicio conectado a Internet puede garantizar riesgo cero.</p>
-      <p>Tratamiento sujeto a la Ley 1581 de 2012 y sus normas reglamentarias, con revisión jurídica pendiente antes de uso comercial.</p>
-      <Link href="/datos">Tratamiento de datos sensibles</Link>
+      <p className="eyebrow">Última actualización: {R.actualizacion}</p>
+      <h1>Política de privacidad y tratamiento de datos</h1>
+
+      <h2>1. Responsable del tratamiento</h2>
+      <p><b>{R.nombre}</b>, {R.tipo}, con domicilio en {R.ciudad}, creador de Mi Salud.<br />
+        Correo: <a href={`mailto:${R.correo}`}>{R.correo}</a> · WhatsApp: <a href={R.whatsappUrl}>{R.whatsapp}</a></p>
+
+      <h2>2. Qué información tratamos</h2>
+      <p>Los datos de tu cuenta (nombre, correo y contraseña cifrada) y la información que tú decidas registrar: citas, medicamentos, tomas, mediciones, antecedentes, contacto de emergencia, documentos y perfiles de familiares. La información de salud es un <b>dato sensible</b> según la Ley 1581 de 2012, y solo la tratamos con tu autorización explícita, que otorgas al crear la cuenta.</p>
+
+      <h2>3. Para qué la usamos</h2>
+      <p>Únicamente para prestarte las funciones de Mi Salud: guardar y organizar tu información, mostrártela, enviarte los recordatorios que actives y generar los archivos que tú pidas (por ejemplo, el resumen para el médico). No vendemos tus datos, no los usamos para publicidad, no los compartimos con terceros para fines comerciales y Mi Salud no diagnostica ni recomienda tratamientos.</p>
+
+      <h2>4. Datos de otras personas</h2>
+      <p>Si registras información de un familiar, debes contar con su autorización o ser su representante legal. Para menores de edad se respeta su interés superior y se requiere la autorización de quien tenga su representación.</p>
+
+      <h2>5. Dónde se guarda y cómo se protege</h2>
+      <p>La información se almacena en servicios de nube de Supabase y Vercel, cuyos servidores pueden estar fuera de Colombia (por ejemplo, en Estados Unidos). Cada cuenta solo puede ver sus propios datos gracias a controles de acceso, las conexiones van cifradas y los documentos se guardan en almacenamiento privado. Ningún servicio en internet tiene riesgo cero, pero aplicamos medidas razonables para proteger tu información.</p>
+
+      <h2>6. Tus derechos</h2>
+      <p>Como titular puedes conocer, actualizar y corregir tus datos; pedir prueba de la autorización; saber cómo se han usado; revocar la autorización o pedir que se supriman; acceder a ellos de forma gratuita y presentar quejas ante la Superintendencia de Industria y Comercio (SIC). Muchos de estos derechos los ejerces tú mismo dentro de la app: puedes editar tus datos, exportar tu historial y eliminar tu cuenta desde Perfil → Privacidad y datos.</p>
+
+      <h2>7. Cómo presentar consultas y reclamos</h2>
+      <p>Escribe a <a href={`mailto:${R.correo}`}>{R.correo}</a> indicando tu nombre, el correo de tu cuenta y tu solicitud. Las consultas se responden en un máximo de 10 días hábiles y los reclamos en un máximo de 15 días hábiles, como establece la Ley 1581 de 2012.</p>
+
+      <h2>8. Conservación</h2>
+      <p>Guardamos tu información mientras tengas la cuenta activa. Si eliminas tu cuenta, se borran tus datos y documentos, salvo lo que la ley obligue a conservar.</p>
+
+      <h2>9. Cambios</h2>
+      <p>Si cambiamos esta política, actualizaremos la fecha de arriba y, si el cambio es importante, te lo informaremos dentro de la app.</p>
+
+      <p><Link href="/datos">Autorización para tratar datos sensibles</Link> · <Link href="/terminos">Términos de uso</Link></p>
     </main>
   );
 }
