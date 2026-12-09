@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Btn, Campo, Aviso } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -31,6 +31,12 @@ export default function Login() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedHealth, setAcceptedHealth] = useState(false);
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("modo") === "crear") {
+      startTransition(() => setModo("crear"));
+    }
+  }, []);
+
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setMsg(null);
@@ -53,12 +59,12 @@ export default function Login() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const result = await response.json() as { ok?: boolean; session?: boolean };
+      const result = await response.json() as { ok?: boolean; session?: boolean; error?: string };
       if (!response.ok) {
         setMsg({
           t: modo === "entrar"
             ? "No pudimos iniciar sesión. Revisa tus datos e inténtalo de nuevo."
-            : "No pudimos crear la cuenta. Verifica los datos o intenta más tarde.",
+            : result.error ?? "No pudimos crear la cuenta. Verifica los datos e inténtalo de nuevo.",
           tono: "rojo",
         });
       } else if (modo === "entrar" || result.session) {

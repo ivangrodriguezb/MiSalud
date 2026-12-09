@@ -44,9 +44,12 @@ git push -u origin main
 4. La URL pública muestra la página informativa. Inicia sesión para entrar a `/app`.
 
 ## Instalar en celular o computadora
-- **iPhone/iPad**: abre el sitio en Safari → Compartir → **Añadir a pantalla de inicio**.
-- **Android**: abre el sitio en Chrome → menú → **Instalar aplicación** o **Añadir a pantalla de inicio**.
-- **Computadora**: en Chrome o Edge, usa el icono/menú del navegador para instalar la aplicación.
+Primero crea tu cuenta, confirma el correo e inicia sesión. Después, si quieres acceso directo:
+- **iPhone/iPad**: en Safari → Compartir → **Añadir a pantalla de inicio**.
+- **Android**: en Chrome → menú → **Instalar aplicación** o **Añadir a pantalla de inicio**.
+- **Computadora**: en Chrome o Edge, usa el menú del navegador para instalar la aplicación.
+
+Las instalaciones compatibles buscan actualizaciones al abrir la app o volver a ella con conexión a internet y se recargan cuando una versión nueva queda lista.
 
 ## Seguridad incluida
 - RLS en las tablas: cada usuario solo accede a sus filas. Storage privado por carpeta de usuario.

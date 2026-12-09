@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { PrefsProvider } from "@/lib/prefs";
 import { PerfilActivoProvider } from "@/lib/active-profile";
+import { PwaUpdater } from "@/components/PwaUpdater";
 
 export const metadata: Metadata = {
   title: { default: "Mi Salud | Organiza tu salud", template: "%s | Mi Salud" },
@@ -19,7 +20,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" data-texto="normal" data-contraste="normal" data-movimiento="normal">
-      <body><PrefsProvider><PerfilActivoProvider>{children}</PerfilActivoProvider></PrefsProvider></body>
+      <body><PrefsProvider><PerfilActivoProvider><PwaUpdater />{children}</PerfilActivoProvider></PrefsProvider></body>
     </html>
   );
 }

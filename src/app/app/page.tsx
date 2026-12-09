@@ -9,12 +9,14 @@ import { cuando, encabezadoDia, estadoCita, fechaCorta, hoy, iso } from "@/lib/f
 import { usePerfilActivo } from "@/lib/active-profile";
 
 function Anillo({ pct }: { pct: number }) {
-  const r = 34, c = Math.PI * r;
+  const r = 36, c = 2 * Math.PI * r;
   return (
     <div className="anillo" role="img" aria-label={`${pct}% de dosis de hoy`}>
-      <svg viewBox="0 0 88 50" width="88"><path d="M10 44a34 34 0 0 1 68 0" fill="none" stroke="#edf5e1" strokeWidth="9" strokeLinecap="round" />
-        <path d="M10 44a34 34 0 0 1 68 0" fill="none" stroke="#acf52f" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} /></svg>
-      <b>{pct}%</b><small>Dosis de hoy</small>
+      <svg viewBox="0 0 88 88" aria-hidden="true">
+        <circle cx="44" cy="44" r={r} fill="none" stroke="var(--azul-c)" strokeWidth="8" />
+        <circle className="anillo-progreso" cx="44" cy="44" r={r} fill="none" stroke="var(--lima)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 44 44)" />
+      </svg>
+      <span className="anillo-centro"><b>{pct}%</b><small>Dosis de hoy</small></span>
     </div>
   );
 }

@@ -14,6 +14,31 @@ const schema = z.object({
 }).strict();
 const noStore = { "Cache-Control": "no-store, max-age=0" };
 
+function mensajeRegistro(error: { code?: string | null; message: string; status?: number | null }) {
+  const code = error.code?.toLowerCase() ?? "";
+  const message = error.message.toLowerCase();
+  if (error.status === 429 || code.includes("rate_limit") || message.includes("rate limit")) {
+    return "Se alcanzó el límite temporal de registros o correos. Espera un poco e inténtalo de nuevo.";
+  }
+  if (code.includes("email_exists") || code.includes("user_already_exists")) {
+    return "Ese correo ya tiene una cuenta. Inicia sesión o usa «¿Olvidaste tu contraseña?» para recuperarla.";
+  }
+  if (code.includes("redirect") || message.includes("redirect") || message.includes("not allowed")) {
+    return "Supabase rechazó la dirección de confirmación. Revisa Authentication → URL Configuration y permite la URL de Mi Salud.";
+  }
+  if (code.includes("email_address_not_authorized") || message.includes("smtp") || message.includes("email provider")
+    || (/email|mail/.test(message) && /(send|sending|delivery)/.test(message))) {
+    return "Supabase no pudo enviar el correo de confirmación. Revisa la configuración SMTP y el dominio del remitente.";
+  }
+  if (code.includes("weak_password") || message.includes("password")) {
+    return "La contraseña no cumple los requisitos. Usa una contraseña más larga y menos común.";
+  }
+  if (message.includes("database error") || message.includes("schema cache") || message.includes("trigger")) {
+    return "La base de datos no pudo completar el registro. Ejecuta las migraciones de Supabase y vuelve a intentarlo.";
+  }
+  return `No pudimos crear la cuenta. Código de Supabase: ${error.code ?? "sin código"}. Revisa Authentication → Logs.`;
+}
+
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request) || !request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
     return NextResponse.json({ error: "Solicitud no válida." }, { status: 403, headers: noStore });
@@ -38,6 +63,9 @@ export async function POST(request: NextRequest) {
       },
     },
   });
-  if (error) return NextResponse.json({ error: "No pudimos crear la cuenta. Verifica los datos o intenta más tarde." }, { status: 400, headers: noStore });
+  if (error) {
+    console.error("Supabase signup failed", { code: error.code, status: error.status });
+    return NextResponse.json({ error: mensajeRegistro(error) }, { status: 400, headers: noStore });
+  }
   return NextResponse.json({ ok: true, session: Boolean(data.session) }, { headers: noStore });
 }

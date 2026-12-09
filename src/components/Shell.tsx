@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "./Icon";
 import { supabaseConfigurado } from "@/lib/supabase";
@@ -19,7 +20,16 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
   const router = useRouter();
   const { perfiles, perfilActivoId, seleccionarPerfil } = usePerfilActivo();
   const { prefs, setPrefs } = usePrefs();
-  const alternarTema = () => setPrefs({ ...prefs, tema_oscuro: !prefs.tema_oscuro });
+  const [themeEffect, setThemeEffect] = useState<{ mode: "day" | "night"; x: string; y: string } | null>(null);
+  const themeTimer = useRef<number | null>(null);
+  const alternarTema = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const mode = prefs.tema_oscuro ? "day" : "night";
+    setThemeEffect({ mode, x: `${rect.left + rect.width / 2}px`, y: `${rect.top + rect.height / 2}px` });
+    setPrefs({ ...prefs, tema_oscuro: mode === "night" });
+    if (themeTimer.current !== null) window.clearTimeout(themeTimer.current);
+    themeTimer.current = window.setTimeout(() => setThemeEffect(null), 1100);
+  };
   if (bare) return <div className="bare">{children}</div>;
   return (
     <div className="app">
@@ -35,7 +45,7 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
         <Link href="/notificaciones" className="side-link"><Icon name="aviso" size={20} />Avisos</Link>
       </aside>
       <div className="main">
-        <header className="top">
+        <header className={`top${back ? " top-back" : " top-home"}`}>
           {back ? (
             <>
               <button className="icon-btn" aria-label="Volver" onClick={() => (back === "-1" ? router.back() : router.push(back))}><Icon name="atras" size={20} /></button>
@@ -46,7 +56,9 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
                 </select>
               </label>}
               <button className="theme-toggle" type="button" onClick={alternarTema} aria-label={prefs.tema_oscuro ? "Activar modo día" : "Activar modo noche"} title={prefs.tema_oscuro ? "Modo día" : "Modo noche"}>
-                {prefs.tema_oscuro ? "☀" : "☾"}
+                <span key={prefs.tema_oscuro ? "sun" : "moon"} className={`theme-symbol ${prefs.tema_oscuro ? "is-sun" : "is-moon"}`} aria-hidden="true">
+                  {prefs.tema_oscuro ? "☀" : "☾"}
+                </span>
               </button>
             </>
           ) : (
@@ -59,9 +71,11 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
                 </select>
               </label>}
               <button className="theme-toggle" type="button" onClick={alternarTema} aria-label={prefs.tema_oscuro ? "Activar modo día" : "Activar modo noche"} title={prefs.tema_oscuro ? "Modo día" : "Modo noche"}>
-                {prefs.tema_oscuro ? "☀" : "☾"}
+                <span key={prefs.tema_oscuro ? "sun" : "moon"} className={`theme-symbol ${prefs.tema_oscuro ? "is-sun" : "is-moon"}`} aria-hidden="true">
+                  {prefs.tema_oscuro ? "☀" : "☾"}
+                </span>
               </button>
-              <Link href="/notificaciones" className="chip-aviso"><Icon name="aviso" size={17} />Avisos</Link>
+              <Link href="/notificaciones" className="chip-aviso" aria-label="Avisos"><Icon name="aviso" size={17} /><span className="chip-aviso-text">Avisos</span></Link>
             </>
           )}
         </header>
@@ -75,6 +89,14 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
           ))}
         </nav>
       </div>
+      {themeEffect && (
+        <div
+          key={`${themeEffect.mode}-${themeEffect.x}-${themeEffect.y}`}
+          className={`theme-reveal ${themeEffect.mode}`}
+          style={{ "--theme-origin-x": themeEffect.x, "--theme-origin-y": themeEffect.y } as React.CSSProperties}
+          aria-hidden="true"
+        />
+      )}
     </div>
   );
 }
