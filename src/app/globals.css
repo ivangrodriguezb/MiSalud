@@ -1,5 +1,9 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/manrope";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+@import "@fontsource/poppins/latin-800.css";
 :root{
   --oceano:#19351f; --accion:#34621e; --bruma:#f5f8ee; --menta:#ddf3e5; --menta-t:#185d41; --lima:#acf52f; --sol:#ffe46a; --activo:#ddf8ab;
   --azul-c:#edf5e1; --borde:#d5e0cd; --tinta:#14261a; --tinta2:#4e6152; --rojo-bg:#fcebec; --rojo:#8d2635;
@@ -1032,3 +1036,48 @@ html[data-tema="oscuro"] .sos-fila:hover{background:#1f2c18}
 }
 html[data-movimiento="reducido"] .h3d,html[data-movimiento="reducido"] .h3d-chip{animation:none!important}
 @media (prefers-reduced-motion:reduce){.h3d,.h3d-chip{animation:none!important}}
+
+/* ===== Estilo tipo "juguete 3D": letra Poppins, botones con relieve, menú en mayúsculas ===== */
+.lx{--pop:"Poppins",system-ui,sans-serif}
+.lx h1,.lx h2,.lx h3,.lx .landing-brand,.lx .lx-nav,.lx .btn,.lx .lx-pill,.lx .lx-link-login,.lx .lx-tag,.lx-menu a,.lx .lx-marquee{font-family:var(--pop)!important}
+.lx .landing-brand span:last-child{font-weight:800;letter-spacing:-.01em;font-size:21px}
+/* menú */
+.lx .lx-nav{gap:10px}
+.lx .lx-nav a{font-size:12.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;padding:9px 12px;background:none!important;display:inline-flex;align-items:center;gap:8px}
+.lx .lx-nav a::before{content:"";width:6px;height:6px;border-radius:50%;background:#acf52f;opacity:.55;transition:opacity .2s,transform .2s}
+.lx .lx-nav a:hover::before,.lx .lx-nav a.act::before{opacity:1;transform:scale(1.4);background:#ffe46a}
+.lx .lx-nav a.act{color:#fff!important}
+.lx-header.is-scrolled .lx-nav a.act{color:var(--f-oscuro)!important}
+.lx-header.is-scrolled .lx-nav a.act::before{background:#205d48}
+.lx .lx-link-login{font-size:12.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;padding:10px 18px;border:2px solid #ffffff55;border-radius:12px;text-decoration:none!important}
+.lx-header.is-scrolled .lx-link-login{border-color:#205d4855}
+.lx .lx-link-login:hover{border-color:#acf52f;background:#acf52f22}
+/* botones con relieve */
+.lx .btn{border-radius:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.lx .btn-principal{background:linear-gradient(180deg,#ffe97a 0%,#ffd23f 100%)!important;color:#133d31!important;border:0;box-shadow:0 6px 0 #d9a514,0 14px 26px #0b2a1d55!important;transition:transform .15s,box-shadow .15s}
+.lx .btn-principal:hover{transform:translateY(-2px);box-shadow:0 8px 0 #d9a514,0 18px 30px #0b2a1d66!important}
+.lx .btn-principal:active{transform:translateY(4px);box-shadow:0 2px 0 #d9a514,0 6px 12px #0b2a1d55!important}
+.lx .lx-btn-ghost{border:2px solid #ffffff66!important;background:#ffffff10!important;color:#fff!important;box-shadow:none}
+.lx .lx-btn-ghost:hover{border-color:#acf52f!important;background:#acf52f22!important}
+.lx .lx-btn-sm{min-height:46px;padding:10px 20px;font-size:13px}
+/* botón grande con flecha pegada, como la referencia */
+.h3d-cta{display:inline-flex;align-items:stretch;border-radius:14px;overflow:hidden;font-family:var(--pop);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;box-shadow:0 7px 0 #d9a514,0 18px 32px #0b2a1d66;transition:transform .15s,box-shadow .15s}
+.h3d-cta span{display:flex;align-items:center;padding:0 26px;min-height:60px;background:linear-gradient(180deg,#ffe97a,#ffd23f);color:#133d31}
+.h3d-cta i{display:grid;place-items:center;width:60px;background:linear-gradient(180deg,#2b8a66,#1a5f44);color:#acf52f}
+.h3d-cta:hover{transform:translateY(-2px);box-shadow:0 9px 0 #d9a514,0 22px 36px #0b2a1d77}
+.h3d-cta:active{transform:translateY(5px);box-shadow:0 2px 0 #d9a514,0 8px 14px #0b2a1d55}
+/* títulos */
+.lx .h3d-titulo{font-weight:800!important;letter-spacing:-.025em!important;line-height:1.04!important;font-size:clamp(44px,6.2vw,86px)!important}
+.lx .h3d-titulo .lx-grad{background:none!important;-webkit-text-fill-color:#ffe46a!important;color:#ffe46a!important}
+.lx .lx-heading h2,.lx .lx-cta h2,.lx .lx-privacy h2{letter-spacing:-.02em!important;font-weight:800}
+.lx .lx-lead{font-size:17px;line-height:1.65;max-width:520px}
+.lx .lx-pill{font-size:12px;letter-spacing:.12em;font-weight:600}
+.lx-menu a{font-weight:600;letter-spacing:.04em}
+@media (max-width:640px){
+  .h3d-cta{display:flex;width:100%}.h3d-cta span{flex:1;justify-content:center;padding:0 16px;font-size:14px}
+  .lx .lx-actions .lx-btn-ghost{width:100%}
+}
+.lx .lx-nav a,.lx .lx-link-login,.lx .lx-header-cta .btn{white-space:nowrap}
+.lx .lx-nav{gap:2px}.lx .lx-nav a{padding:8px 10px;letter-spacing:.07em}
+.lx .lx-header-cta{gap:10px;flex:none}
+@media (max-width:1280px){.lx .lx-nav a{font-size:11.5px;padding:8px 8px}}

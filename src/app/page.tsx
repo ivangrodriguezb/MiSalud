@@ -181,8 +181,8 @@ export default function LandingPage() {
             <h1 className="h3d-titulo">Tu salud y la de tu familia, <span className="lx-grad">más cerca.</span></h1>
             <p className="lx-lead">Organiza tus <b>citas</b>, <b>medicamentos</b> y <b>registros de salud</b>, y los de tu familia, en un solo lugar. Sabes qué toca hoy y llegas organizado a cada consulta.</p>
             <div className="lx-actions">
-              <Link className="btn btn-principal lx-btn-lg" href="/app">Abrir la app <Icon name="externo" size={18} /></Link>
-              <Link className="btn lx-btn-ghost lx-btn-lg" href="/login?modo=crear">Crear mi cuenta</Link>
+              <Link className="h3d-cta" href="/login?modo=crear"><span>Empieza gratis hoy</span><i><Icon name="derecha" size={22} /></i></Link>
+              <Link className="btn lx-btn-ghost lx-btn-lg" href="/app">Abrir la app</Link>
             </div>
             <a className="lx-guia-link" href="#instalar"><Icon name="abajo" size={16} /> Cómo agregar el acceso</a>
           </div>
