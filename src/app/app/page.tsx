@@ -14,7 +14,8 @@ function Anillo({ pct }: { pct: number }) {
     <div className="anillo" role="img" aria-label={`${pct}% de dosis de hoy`}>
       <svg viewBox="0 0 88 88" aria-hidden="true">
         <circle cx="44" cy="44" r={r} fill="none" stroke="var(--azul-c)" strokeWidth="8" />
-        <circle className="anillo-progreso" cx="44" cy="44" r={r} fill="none" stroke="var(--lima)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 44 44)" />
+        <defs><linearGradient id="anillo-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#b8ff3c" /><stop offset="1" stopColor="#12c4a9" /></linearGradient></defs>
+        {pct > 0 && <circle className="anillo-progreso" cx="44" cy="44" r={r} fill="none" stroke="url(#anillo-grad)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 44 44)" />}
       </svg>
       <span className="anillo-centro"><b>{pct}%</b><small>Dosis de hoy</small></span>
     </div>
@@ -58,7 +59,7 @@ export default function Inicio() {
         </Tarjeta>
       )}
 
-      <Tarjeta>
+      <Tarjeta className="tarjeta-resumen">
         <div className="resumen">
           <div>
             <p className="eyebrow">Plan de hoy</p>

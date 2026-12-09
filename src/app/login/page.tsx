@@ -84,10 +84,11 @@ export default function Login() {
     <div className="centro">
       <form className="login" onSubmit={enviar}>
         <SinConfig />
+        <Link className="login-volver" href="/"><Icon name="atras" size={16} />Volver al inicio</Link>
         <span className="marca-ico"><Icon name="salud" size={28} /></span>
         <div>
           <p className="eyebrow">Acceso seguro</p>
-          <h1 style={{ fontSize: 30 }}>Bienvenida a Mi Salud</h1>
+          <h1 style={{ fontSize: 30 }}>Te damos la bienvenida</h1>
           <p className="sub">Cuida tu salud y la de tu familia desde un solo lugar.</p>
         </div>
         {modo === "crear" && <Campo label="Nombre"><input value={nombre} onChange={(e) => setNombre(e.target.value)} required autoComplete="name" /></Campo>}
