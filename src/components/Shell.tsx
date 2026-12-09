@@ -7,6 +7,12 @@ import { supabaseConfigurado } from "@/lib/supabase";
 import { usePerfilActivo } from "@/lib/active-profile";
 import { usePrefs } from "@/lib/prefs";
 
+const HERRAMIENTAS: { href: string; label: string; icon: IconName }[] = [
+  { href: "/calendario", label: "Calendario", icon: "cita" },
+  { href: "/notificaciones", label: "Notificaciones", icon: "aviso" },
+  { href: "/historial", label: "Historial médico", icon: "documento" },
+];
+
 const TABS: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
   { href: "/app", label: "Inicio", icon: "inicio", match: (p) => p === "/app" || p.startsWith("/notificaciones") || p.startsWith("/calendario") },
   { href: "/citas", label: "Citas", icon: "cita", match: (p) => p.startsWith("/citas") },
@@ -18,7 +24,7 @@ const TABS: { href: string; label: string; icon: IconName; match: (p: string) =>
 export function Shell({ children, titulo, back, acciones, bare }: { children: React.ReactNode; titulo?: string; back?: string; acciones?: React.ReactNode; bare?: boolean }) {
   const path = usePathname();
   const router = useRouter();
-  const { perfiles, perfilActivoId, seleccionarPerfil } = usePerfilActivo();
+  const { perfiles, perfilActivoId, perfilActivo, seleccionarPerfil } = usePerfilActivo();
   const { prefs, setPrefs } = usePrefs();
   const [themeEffect, setThemeEffect] = useState<{ mode: "day" | "night"; x: string; y: string } | null>(null);
   const themeTimer = useRef<number | null>(null);
@@ -34,7 +40,8 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
   return (
     <div className="app">
       <aside className="side">
-        <Link href="/app" className="marca"><span className="marca-ico"><Icon name="salud" /></span><b>Mi Salud</b></Link>
+        <Link href="/app" className="marca"><span className="marca-ico"><Icon name="salud" /></span><span className="marca-txt"><b>Mi Salud</b><small>Espacio personal</small></span></Link>
+        <p className="side-grupo">Principal</p>
         <nav aria-label="Principal">
           {TABS.map((t) => (
             <Link key={t.href} href={t.href} className={`side-link${t.match(path) ? " act" : ""}`}>
@@ -42,7 +49,15 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
             </Link>
           ))}
         </nav>
-        <Link href="/notificaciones" className="side-link"><Icon name="aviso" size={20} />Avisos</Link>
+        <p className="side-grupo">Herramientas</p>
+        <nav aria-label="Herramientas">
+          {HERRAMIENTAS.map((t) => (
+            <Link key={t.href} href={t.href} className={`side-link side-sec${path.startsWith(t.href) ? " act-sec" : ""}`}>
+              <Icon name={t.icon} size={20} />{t.label}
+            </Link>
+          ))}
+        </nav>
+        <Link href="/perfil" className="side-usuario"><Icon name="perfil" size={20} /><span><b>{perfilActivo?.nombre ?? "Mi perfil"}</b><small>Perfil activo</small></span></Link>
       </aside>
       <div className="main">
         <header className={`top${back ? " top-back" : " top-home"}`}>
@@ -64,7 +79,7 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
           ) : (
             <>
               <span className="marca-ico solo-movil"><Icon name="salud" /></span>
-              <h2>{titulo ?? "Mi Salud"}</h2>
+              <h2>{titulo ?? <><span className="solo-movil">Mi Salud</span><span className="solo-escritorio">Resumen personal</span></>}</h2>
               {perfiles.length > 0 && <label className="selector-perfil">Viendo a:
                 <select aria-label="Seleccionar perfil activo" value={perfilActivoId ?? ""} onChange={(event) => seleccionarPerfil(event.target.value)}>
                   {perfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.nombre}</option>)}

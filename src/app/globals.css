@@ -748,3 +748,70 @@ html[data-tema="oscuro"] .lx .btn-principal,html[data-tema="oscuro"] .btn-princi
 .lx-float.f1{top:18%;left:-30%}.lx-float.f2{top:66%;right:-30%}
 @media(max-width:960px){.lx-float.f1{left:-6%;top:8%}.lx-float.f2{right:-6%;top:70%}}
 @media(max-width:960px){.lx-float.f1{top:30%}}
+
+/* ===================== App según el diseño de Figma (Inicio y menú) ===================== */
+.solo-escritorio{display:none}
+@media(min-width:768px){.solo-escritorio{display:inline}.top .solo-movil{display:none}}
+.marca-txt{display:flex;flex-direction:column;line-height:1.05}
+.marca-txt b{font-family:"Manrope Variable",Manrope,sans-serif;font-size:21px;font-weight:800;letter-spacing:-.03em}
+.marca-txt small{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta2);margin-top:3px}
+.side-grupo{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta2);margin:12px 0 4px}
+.side .marca{margin-bottom:6px}
+.side-sec.act-sec{background:var(--azul-c);color:var(--oceano)}
+.side-usuario{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:#ecfdc9;color:var(--oceano)}
+.side-usuario span{display:flex;flex-direction:column;min-width:0}
+.side-usuario b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-usuario small{font-size:12px;color:var(--tinta2)}
+.side{background:#fff}
+.marca-ico{background:#19351f!important;color:#acf52f!important;box-shadow:0 6px 14px #19351f33}
+.top h2{font-family:"Manrope Variable",Manrope,sans-serif;font-weight:800;letter-spacing:-.02em}
+.titulo h1{font-family:"Manrope Variable",Manrope,sans-serif;font-weight:800}
+
+.inicio-grid{display:grid;gap:14px}
+.inicio-main,.inicio-lado{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media(min-width:1100px){.inicio-grid{grid-template-columns:1fr 300px;align-items:start}}
+
+.plan-hoy{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px;border-radius:24px;background:#19351f;color:#fff;box-shadow:0 18px 40px #19351f33}
+.plan-hoy:after{content:"";position:absolute;width:260px;height:260px;right:-80px;top:-110px;border-radius:50%;background:radial-gradient(circle,#acf52f40,transparent 70%);pointer-events:none;animation:blob 10s ease-in-out infinite alternate}
+.plan-hoy .eyebrow{color:#acf52f!important}
+.plan-hoy h2{font-family:"Manrope Variable",Manrope,sans-serif;font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.03em;margin:4px 0 8px}
+.plan-dosis{font-weight:650;font-size:15px}
+.plan-pend{color:#ffe46a;font-size:14px;margin-top:4px}
+.plan-hoy .anillo{width:92px;height:auto;flex:0 0 92px;display:flex;flex-direction:column;align-items:center}
+.plan-hoy .anillo svg{width:84px;height:84px}
+.anillo-pista{stroke:#ffffff2e}
+.plan-hoy .anillo-centro{position:absolute;inset:0 0 18px 0;display:grid;place-items:center;padding:0}
+.plan-hoy .anillo b{color:#fff;font-size:22px}
+.anillo-pie{font-size:11px;color:#d3e9d7;margin-top:-8px;white-space:nowrap}
+
+.atajos .atajo{background:#fff!important;border:1px solid var(--borde);color:var(--oceano)!important;font-weight:650;box-shadow:none;min-height:64px}
+.atajos .atajo:first-child{background:#f2fbe2!important;border-color:#d9efb4}
+.atajos .atajo svg{width:22px!important;height:22px!important;padding:0!important;background:none!important;color:var(--accion)!important}
+.atajos .atajo:hover{border-color:#acf52f;box-shadow:0 10px 22px #19351f12;transform:translateY(-2px)}
+
+.proximo{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#fff;border:1px solid var(--borde);transition:transform .16s,box-shadow .16s,border-color .16s}
+.proximo:hover{transform:translateY(-2px);border-color:#c9e79a;box-shadow:0 12px 26px #19351f12}
+.proximo-ico{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;color:var(--accion)}
+.proximo-ico.lima{background:#f2fbe2}.proximo-ico.menta{background:var(--menta)}
+.proximo-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.proximo-txt small{font-size:12px;font-weight:800;color:var(--accion);letter-spacing:.02em}
+.proximo-txt strong{font-size:17px;color:var(--tinta)}
+.proximo-txt span{font-size:14px;color:var(--tinta2)}
+.proximo-estado{font-size:12px;font-weight:700;color:var(--menta-t);white-space:nowrap}
+.proximo-estado.pend{color:#8a6a00}
+
+.lado-card{gap:8px}
+.lado-h{font-family:"Manrope Variable",Manrope,sans-serif;font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--tinta)}
+.lado-link{color:var(--accion);font-weight:700;margin-top:4px}
+.lado-link:hover{text-decoration:underline;text-underline-offset:3px}
+.lado-ico{color:var(--accion)}
+.recordatorio{background:#ffe46a;border-color:#ffe46a;color:#14261a}
+.recordatorio>svg{color:#19351f}
+.recordatorio>span{color:#4a4000;font-size:14px}
+.recordatorio .lado-link{color:#19351f}
+html[data-tema="oscuro"] .proximo,html[data-tema="oscuro"] .atajos .atajo{background:#171f15!important;border-color:var(--borde)}
+html[data-tema="oscuro"] .atajos .atajo:first-child{background:#1f2c18!important}
+html[data-tema="oscuro"] .side-usuario{background:#1a2a19}
+html[data-tema="oscuro"] .recordatorio{background:#4c5421;color:#fff8c9;border-color:#4c5421}
+html[data-tema="oscuro"] .recordatorio>span,html[data-tema="oscuro"] .recordatorio .lado-link,html[data-tema="oscuro"] .recordatorio .lado-h{color:#fff8c9}
+.plan-hoy .anillo .anillo-pie{color:#d3e9d7;font-size:11px;max-width:none}

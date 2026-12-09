@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
-import { Btn, Cargando, ErrorMsg, Fila, Seccion, Tarjeta } from "@/components/ui";
+import { Btn, Cargando, ErrorMsg, Seccion, Tarjeta } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { useAgendaData, useLoad, useUsuario } from "@/lib/hooks";
 import { dosisDelDia, medicionTexto, type Medicion } from "@/lib/agenda";
@@ -9,16 +9,28 @@ import { cuando, encabezadoDia, estadoCita, fechaCorta, hoy, iso } from "@/lib/f
 import { usePerfilActivo } from "@/lib/active-profile";
 
 function Anillo({ pct }: { pct: number }) {
-  const r = 36, c = 2 * Math.PI * r;
+  // Arco abierto de 270° como en el diseño
+  const r = 34, c = 2 * Math.PI * r, arco = c * 0.75;
   return (
     <div className="anillo" role="img" aria-label={`${pct}% de dosis de hoy`}>
       <svg viewBox="0 0 88 88" aria-hidden="true">
-        <circle cx="44" cy="44" r={r} fill="none" stroke="var(--azul-c)" strokeWidth="8" />
-        <defs><linearGradient id="anillo-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#b8ff3c" /><stop offset="1" stopColor="#12c4a9" /></linearGradient></defs>
-        {pct > 0 && <circle className="anillo-progreso" cx="44" cy="44" r={r} fill="none" stroke="url(#anillo-grad)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 44 44)" />}
+        <defs><linearGradient id="anillo-grad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#acf52f" /><stop offset="1" stopColor="#ffe46a" /></linearGradient></defs>
+        <circle className="anillo-pista" cx="44" cy="44" r={r} fill="none" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${arco} ${c}`} transform="rotate(135 44 44)" />
+        {pct > 0 && <circle className="anillo-progreso" cx="44" cy="44" r={r} fill="none" stroke="url(#anillo-grad)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(pct / 100) * arco} ${c}`} transform="rotate(135 44 44)" />}
       </svg>
-      <span className="anillo-centro"><b>{pct}%</b><small>Dosis de hoy</small></span>
+      <span className="anillo-centro"><b>{pct}%</b></span>
+      <small className="anillo-pie">Dosis de hoy</small>
     </div>
+  );
+}
+
+function Proximo({ href, icono, tono, cuando, titulo, sub, estado }: { href: string; icono: "cita" | "dosis"; tono: "lima" | "menta"; cuando: string; titulo: string; sub: string; estado: string }) {
+  return (
+    <Link href={href} className="proximo">
+      <span className={`proximo-ico ${tono}`}><Icon name={icono} size={20} /></span>
+      <span className="proximo-txt"><small>{cuando}</small><strong>{titulo}</strong><span>{sub}</span></span>
+      <span className={`proximo-estado${estado === "Pendiente" ? " pend" : ""}`}>{estado}</span>
+    </Link>
   );
 }
 
@@ -59,43 +71,67 @@ export default function Inicio() {
         </Tarjeta>
       )}
 
-      <Tarjeta className="tarjeta-resumen">
-        <div className="resumen">
-          <div>
-            <p className="eyebrow">Plan de hoy</p>
-            <h2 style={{ fontSize: 22 }}>Mi día de salud</h2>
-            <p className="sub">{tomadas} de {hoyDosis.length} dosis hoy</p>
-            <p className="sub" style={{ color: "var(--oceano)", fontWeight: 600 }}>{pend.length} recordatorio{pend.length === 1 ? "" : "s"} pendiente{pend.length === 1 ? "" : "s"}</p>
-          </div>
-          <Anillo pct={pct} />
-        </div>
-      </Tarjeta>
+      <div className="inicio-grid">
+        <div className="inicio-main">
+          <section className="plan-hoy">
+            <div>
+              <p className="eyebrow">Plan de hoy</p>
+              <h2>Mi día de salud</h2>
+              <p className="plan-dosis">{tomadas} de {hoyDosis.length} dosis tomada{hoyDosis.length === 1 ? "" : "s"}</p>
+              <p className="plan-pend">{pend.length} recordatorio{pend.length === 1 ? "" : "s"} pendiente{pend.length === 1 ? "" : "s"}</p>
+            </div>
+            <Anillo pct={pct} />
+          </section>
 
-      <Seccion titulo="Registro rápido">
-        <div className="atajos">
-          <Link href="/citas/nueva" className="atajo"><Icon name="cita" />Nueva cita</Link>
-          <Link href="/medicamentos/nuevo" className="atajo"><Icon name="dosis" />Medicamento</Link>
-          <Link href="/mi-salud/nueva" className="atajo"><Icon name="medicion" />Medición</Link>
-        </div>
-      </Seccion>
+          <Seccion titulo="Registro rápido">
+            <div className="atajos">
+              <Link href="/citas/nueva" className="atajo"><Icon name="cita" />Nueva cita</Link>
+              <Link href="/medicamentos/nuevo" className="atajo"><Icon name="dosis" />Medicamento</Link>
+              <Link href="/mi-salud/nueva" className="atajo"><Icon name="medicion" />Medición</Link>
+            </div>
+          </Seccion>
 
-      <Seccion titulo="Lo próximo" accion={<Btn variant="neutro" href="/calendario" icon="cita">Calendario</Btn>}>
-        <div className="lista">
-          {proxCita && <Fila href={`/citas/${proxCita.id}`} titulo={proxCita.motivo || "Cita médica"} sub={`${cuando(proxCita.fecha, proxCita.hora).toUpperCase()} · ${proxCita.medico}`} estado={estadoCita[proxCita.estado]} />}
-          {proxDosis && <Fila href={`/medicamentos/${proxDosis.med.id}`} titulo={`Dosis ${proxDosis.hora < "12:00" ? "de la mañana" : "de la noche"}`} sub={`HOY · ${proxDosis.hora} · ${proxDosis.med.nombre} · ${proxDosis.med.dosis ?? ""} ${proxDosis.med.unidad}`} estado="Pendiente" />}
-          {data && !proxCita && !proxDosis && <p className="sub">No tienes nada pendiente por ahora.</p>}
+          <Seccion titulo="Lo próximo" accion={<Btn variant="neutro" href="/calendario" icon="cita">Calendario</Btn>}>
+            <div className="lista">
+              {proxCita && <Proximo href={`/citas/${proxCita.id}`} icono="cita" tono="lima" cuando={cuando(proxCita.fecha, proxCita.hora).toUpperCase()} titulo={proxCita.motivo || "Cita médica"} sub={proxCita.medico ?? ""} estado={estadoCita[proxCita.estado]} />}
+              {proxDosis && <Proximo href={`/medicamentos/${proxDosis.med.id}`} icono="dosis" tono="menta" cuando={`HOY · ${proxDosis.hora}`} titulo={`Dosis ${proxDosis.hora < "12:00" ? "de la mañana" : proxDosis.hora < "18:00" ? "de la tarde" : "de la noche"}`} sub={`${proxDosis.med.nombre} · ${proxDosis.med.dosis ?? ""} ${proxDosis.med.unidad}`} estado="Pendiente" />}
+              {data && !proxCita && !proxDosis && <p className="sub">No tienes nada pendiente por ahora.</p>}
+            </div>
+          </Seccion>
         </div>
-      </Seccion>
 
-      <Seccion titulo="Tu actividad reciente">
-        {ult.data ? (
-          <Tarjeta>
-            <strong>Presión arterial · {medicionTexto(ult.data)}</strong>
-            <span className="sub">Último registro: {fechaCorta(iso(new Date(ult.data.medido_en)))}. Revisa tu evolución y tus rangos de referencia.</span>
-            <Link href="/mi-salud/evolucion" style={{ color: "var(--accion)", fontWeight: 700 }}>Consultar evolución ›</Link>
+        <aside className="inicio-lado">
+          <Tarjeta className="lado-card">
+            <h2 className="lado-h">Tu actividad reciente</h2>
+            {ult.data ? (
+              <>
+                <strong>Presión arterial · {medicionTexto(ult.data)}</strong>
+                <span className="sub">Último registro: {fechaCorta(iso(new Date(ult.data.medido_en)))}. Revisa tu evolución y tus rangos de referencia.</span>
+                <Link href="/mi-salud/evolucion" className="lado-link">Consultar evolución ›</Link>
+              </>
+            ) : (
+              <>
+                <span className="sub">Aún no tienes mediciones registradas.</span>
+                <Link href="/mi-salud/nueva" className="lado-link">Registrar una medición ›</Link>
+              </>
+            )}
           </Tarjeta>
-        ) : <p className="sub">Aún no tienes mediciones registradas.</p>}
-      </Seccion>
+          {pend.length > 0 && (
+            <section className="tarjeta lado-card recordatorio">
+              <Icon name="aviso" />
+              <h2 className="lado-h">{pend.length === 1 ? "Un recordatorio pendiente" : `${pend.length} recordatorios pendientes`}</h2>
+              <span>{pend[0].hora} · {pend[0].med.nombre}</span>
+              <Link href="/notificaciones" className="lado-link">Ver notificaciones ›</Link>
+            </section>
+          )}
+          <Tarjeta className="lado-card">
+            <span className="lado-ico"><Icon name="perfil" /></span>
+            <h2 className="lado-h">Salud familiar</h2>
+            <span className="sub">Gestiona los perfiles y sus permisos.</span>
+            <Link href="/perfil" className="lado-link">Ver perfiles ›</Link>
+          </Tarjeta>
+        </aside>
+      </div>
     </Shell>
   );
 }
