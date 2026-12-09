@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
@@ -172,12 +173,12 @@ export default function LandingPage() {
 
 
       {/* HERO */}
-      <section className="lx-hero">
+      <section className="lx-hero h3d-hero">
         <div className="lx-blob b1" aria-hidden="true" /><div className="lx-blob b2" aria-hidden="true" /><div className="lx-blob b3" aria-hidden="true" />
         <div className="lx-hero-in">
           <div className="lx-hero-copy">
             <p className="lx-pill"><span className="lx-dot" /> APP WEB DE SALUD PERSONAL</p>
-            <h1>Tu salud, <span className="lx-grad">más cerca y en orden.</span></h1>
+            <h1 className="h3d-titulo">Tu salud y la de tu familia, <span className="lx-grad">más cerca.</span></h1>
             <p className="lx-lead">Organiza tus <b>citas</b>, <b>medicamentos</b> y <b>registros de salud</b>, y los de tu familia, en un solo lugar. Sabes qué toca hoy y llegas organizado a cada consulta.</p>
             <div className="lx-actions">
               <Link className="btn btn-principal lx-btn-lg" href="/app">Abrir la app <Icon name="externo" size={18} /></Link>
@@ -186,28 +187,15 @@ export default function LandingPage() {
             <a className="lx-guia-link" href="#instalar"><Icon name="abajo" size={16} /> Cómo agregar el acceso</a>
           </div>
 
-          <div ref={deviceRef} className="landing-device-wrap lx-device-wrap" onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar}>
-            <div className="lx-float f1" aria-hidden="true"><span className="lx-float-ico sol"><Icon name="cita" size={16} /></span><div><b>Próxima cita</b><small>Hoy · 10:30 a. m.</small></div></div>
-            <div className="lx-float f2" aria-hidden="true"><span className="lx-float-ico coral"><Icon name="dosis" size={16} /></span><div><b>Medicamento</b><small>Marcado como tomado</small></div></div>
-            <div className="landing-device lx-device" aria-label="Vista ilustrativa de la aplicación Mi Salud">
-              <div className="device-speaker" />
-              <div className="lx-dev-top"><div><h2>Mi Salud</h2><small>Tu resumen de hoy</small></div><span className="lx-dev-bell"><Icon name="aviso" size={16} /></span></div>
-              <div className="lx-dev-agenda">
-                <p>Hoy en tu agenda</p>
-                <div className="lx-dev-item"><span className="lx-dev-ico lima"><Icon name="cita" size={15} /></span><div><strong>Cita médica</strong><small>10:30 a. m.</small></div></div>
-                <div className="lx-dev-item"><span className="lx-dev-ico sol"><Icon name="dosis" size={15} /></span><div><strong>Medicamento</strong><small>8:00 a. m. · Tomado</small></div><span className="device-check"><Icon name="confirmar" size={14} /></span></div>
-              </div>
-              <div className="lx-device-ring">
-                <div className="lx-mini-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" /><circle className="on" cx="22" cy="22" r="18" /></svg><b>67%</b></div>
-                <div><strong>Mi día de salud</strong><small>2 de 3 dosis tomadas</small></div>
-              </div>
-              <div className="lx-dev-chart">
-                <strong>Presión arterial</strong><small>Evolución · Últimos registros</small>
-                <svg viewBox="0 0 200 50" aria-hidden="true"><polyline points="4,40 34,30 64,34 94,22 124,28 154,16 196,24" /><circle cx="196" cy="24" r="4" /></svg>
-              </div>
-              <div className="device-tabs"><span>Inicio</span><span>Agenda</span><span>Mi salud</span></div>
-            </div>
-            <p className="lx-vista">VISTA ILUSTRATIVA</p>
+          <div ref={deviceRef} className="h3d-escena" onPointerMove={inclinar} onPointerLeave={soltar} onPointerCancel={soltar}>
+            <div className="h3d-disco" aria-hidden="true" />
+            <Image className="h3d h3d-calendario" src="/3d/calendario.webp" alt="" width={260} height={260} aria-hidden="true" />
+            <Image className="h3d h3d-celular" src="/3d/celular.webp" alt="" width={220} height={260} aria-hidden="true" />
+            <Image className="h3d h3d-cuidador" src="/3d/cuidador.webp" alt="Joven cuidador sonriente con su tableta" width={420} height={560} priority />
+            <Image className="h3d h3d-abuela" src="/3d/abuela.webp" alt="Abuelita sonriente saludando con su celular" width={420} height={560} priority />
+            <Image className="h3d h3d-corazon" src="/3d/corazon.webp" alt="" width={240} height={240} aria-hidden="true" />
+            <div className="lx-float h3d-chip c1" aria-hidden="true"><span className="lx-float-ico sol"><Icon name="cita" size={16} /></span><div><b>Cita de la abuela</b><small>Jueves · 9:00 a. m.</small></div></div>
+            <div className="lx-float h3d-chip c2" aria-hidden="true"><span className="lx-float-ico coral"><Icon name="confirmar" size={16} /></span><div><b>Pastilla tomada</b><small>8:00 a. m.</small></div></div>
           </div>
         </div>
       </section>
@@ -401,6 +389,8 @@ export default function LandingPage() {
       {/* CTA */}
       <section className="lx-cta" data-reveal>
         <div className="lx-blob b4" aria-hidden="true" />
+        <Image className="h3d h3d-cta-corazon" src="/3d/corazon.webp" alt="" width={200} height={200} aria-hidden="true" />
+        <Image className="h3d h3d-cta-celular" src="/3d/celular.webp" alt="" width={170} height={200} aria-hidden="true" />
         <h2>Tu salud, más a mano.</h2>
         <p>Abre Mi Salud desde tu navegador. Si aún no tienes cuenta, créala en un minuto.</p>
         <div className="lx-actions lx-center">
