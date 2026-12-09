@@ -437,6 +437,17 @@ export default function LandingPage() {
             <Link href="/datos">Tratamiento de datos</Link>
           </nav>
         </div>
+        <div className="lx-creador">
+          <span className="lx-creador-ico"><Icon name="perfil" size={20} /></span>
+          <div>
+            <small>Creada por</small>
+            <b>Iván Gerardo Rodríguez Bustamante</b>
+            <span className="lx-creador-links">
+              <a href="mailto:ivan.rodriguezbu@gmail.com">ivan.rodriguezbu@gmail.com</a>
+              <a href="https://wa.me/573052319414" target="_blank" rel="noopener noreferrer">WhatsApp 305 231 9414</a>
+            </span>
+          </div>
+        </div>
         <div className="lx-footer-bottom">
           <span>© {new Date().getFullYear()} Mi Salud · Uso personal · No sustituye la atención médica.</span>
           <a href="#" className="lx-top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Volver arriba</a>

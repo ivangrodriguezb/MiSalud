@@ -48,6 +48,7 @@ export default function Perfil() {
         <Fila icono="documento" href="/historial" titulo="Historial médico" sub="Antecedentes y consultas" />
       </div></Seccion>
       <Btn variant="neutro" full onClick={salir} disabled={cerrando}>{cerrando ? "Cerrando sesión…" : "Cerrar sesión"}</Btn>
+      <p className="creditos">Mi Salud fue creada por <b>Iván Gerardo Rodríguez Bustamante</b> · <a href="mailto:ivan.rodriguezbu@gmail.com">ivan.rodriguezbu@gmail.com</a> · <a href="https://wa.me/573052319414" target="_blank" rel="noopener noreferrer">WhatsApp 305 231 9414</a></p>
     </Shell>
   );
 }

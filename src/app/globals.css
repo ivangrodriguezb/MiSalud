@@ -968,3 +968,13 @@ html[data-tema="oscuro"] .sos-fila:hover{background:#1f2c18}
 .lx-header:has(.lx-menu.open){background:#f8fbf1;backdrop-filter:none}
 .lx-header:has(.lx-menu.open) .landing-brand{color:var(--oceano)}
 .lx-menu.open{position:fixed;top:70px;left:0;right:0;bottom:0;height:auto;z-index:60;box-shadow:0 20px 40px #0b2a1c22}
+.lx-creador{max-width:1200px;margin:36px auto 0;padding:18px 20px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1f;display:flex;align-items:center;gap:14px}
+.lx-creador-ico{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;background:var(--lima);color:var(--noche)}
+.lx-creador>div{display:flex;flex-direction:column;gap:2px}
+.lx-creador small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#9fbfa6}
+.lx-creador b{color:#fff;font-size:16px}
+.lx-creador-links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.lx-creador-links a{color:var(--lima);font-weight:650}
+.lx-creador-links a:hover{text-decoration:underline}
+.creditos{margin-top:18px;padding-top:14px;border-top:1px solid var(--borde);font-size:13px;color:var(--tinta2);text-align:center;line-height:1.6}
+.creditos a{color:var(--accion);font-weight:650}
