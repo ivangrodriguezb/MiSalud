@@ -8,11 +8,13 @@ import { usePerfilActivo } from "@/lib/active-profile";
 import { useAgendaData } from "@/lib/hooks";
 import { edad } from "@/lib/format";
 import { nombreContacto, telefonoDe } from "@/lib/salud-utils";
+import { pdfFicha } from "@/lib/pdf";
 
 export default function Emergencia() {
   const { perfilActivo, loading } = usePerfilActivo();
   const { data } = useAgendaData();
   const [qr, setQr] = useState("");
+  const [generando, setGenerando] = useState(false);
   const meds = (data?.meds ?? []).filter((m) => m.activo);
   const tel = telefonoDe(perfilActivo?.contacto_emergencia);
 
@@ -38,7 +40,7 @@ export default function Emergencia() {
   return (
     <Shell titulo="Ficha de emergencia" back="/app">
       <div className="no-imprimir">
-        <Titulo eyebrow="Emergencia" titulo="Ficha de emergencia" texto="Muéstrala si necesitas ayuda. También puedes imprimirla y llevarla en la billetera." />
+        <Titulo eyebrow="Emergencia" titulo="Ficha de emergencia" texto="Muéstrala si necesitas ayuda. Guárdala en PDF para enviarla o imprimirla y llevarla en la billetera." />
       </div>
       {tel && (
         <a className="btn-llamar no-imprimir" href={`tel:${tel}`}>
@@ -62,7 +64,7 @@ export default function Emergencia() {
         {qr && <div className="ficha-qr">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={qr} alt="Código QR con la ficha de emergencia" width={150} height={150} /><small>Escanéalo con la cámara del celular para leer esta ficha.</small></div>}
       </section>
       <div className="grupo grid2 no-imprimir">
-        <Btn full icon="documento" onClick={() => window.print()}>Imprimir o guardar en PDF</Btn>
+        <Btn full icon="documento" disabled={generando} onClick={async () => { setGenerando(true); try { await pdfFicha(perfilActivo, meds, qr || undefined); } finally { setGenerando(false); } }}>{generando ? "Preparando PDF…" : "Guardar en PDF"}</Btn>
         <Btn full variant="secundario" icon="perfil" href={`/perfil/familia/${perfilActivo.id}`}>Completar mis datos</Btn>
       </div>
       <p className="sub no-imprimir">El código QR guarda el texto de la ficha dentro de la imagen: no abre páginas ni comparte tus datos en internet.</p>

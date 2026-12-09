@@ -1,5 +1,7 @@
 "use client";
+import { useState } from "react";
 import { Shell } from "@/components/Shell";
+import { pdfResumen } from "@/lib/pdf";
 import { Btn, Cargando, Titulo, Vacio } from "@/components/ui";
 import { usePerfilActivo } from "@/lib/active-profile";
 import { useAgendaData, useLoad } from "@/lib/hooks";
@@ -9,6 +11,7 @@ import { edad, estadoCita, fechaCorta, fechaHora, fechaLarga, hhmm, hoy, suma } 
 export default function Resumen() {
   const { perfilActivo, perfilActivoId } = usePerfilActivo();
   const { data, loading } = useAgendaData();
+  const [generando, setGenerando] = useState(false);
   const med = useLoad(async (sb) => {
     if (!perfilActivoId) return [] as Medicion[];
     const desde = new Date(Date.now() - 90 * 86400000).toISOString();
@@ -30,8 +33,8 @@ export default function Resumen() {
   return (
     <Shell titulo="Resumen para el médico" back="/mi-salud">
       <div className="no-imprimir">
-        <Titulo eyebrow="Para tu consulta" titulo="Resumen para el médico" texto="Una hoja con lo importante para mostrar en la consulta. Imprímela o guárdala en PDF." />
-        <Btn full icon="documento" onClick={() => window.print()}>Imprimir o guardar en PDF</Btn>
+        <Titulo eyebrow="Para tu consulta" titulo="Resumen para el médico" texto="Una hoja con lo importante para mostrar en la consulta. Guárdala en PDF para enviarla por WhatsApp o imprimirla." />
+        <Btn full icon="documento" disabled={generando} onClick={async () => { setGenerando(true); try { await pdfResumen(perfilActivo, meds, med.data ?? [], [...recientes, ...proximas], omitidas); } finally { setGenerando(false); } }}>{generando ? "Preparando PDF…" : "Guardar en PDF"}</Btn>
       </div>
       <article className="hoja">
         <header className="hoja-cab">
