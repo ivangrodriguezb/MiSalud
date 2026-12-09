@@ -935,3 +935,21 @@ html[data-tema="oscuro"] .btn-icono{background:#171f15}
   .ficha,.hoja{border-radius:0;box-shadow:none;break-inside:avoid}
   .ficha{max-width:420px}
 }
+
+/* Menú: que nunca se corte */
+@media(min-width:768px){
+  .side{height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;gap:2px;padding:16px 12px;flex:0 0 248px}
+  .side .marca{margin-bottom:2px}
+  .side-link{min-height:44px}
+  .side-grupo{margin:8px 0 2px}
+  .side-usuario{margin-top:12px}
+}
+@media(min-width:768px) and (min-height:860px){.side-usuario{margin-top:auto}}
+@media(min-width:768px) and (max-height:700px){.side-link{min-height:38px;font-size:14px}.side .marca-txt small{display:none}}
+@media(max-width:1120px){
+  .lx-nav,.lx-header-cta{display:none}
+  .lx-burger{display:flex}
+}
+.lx-menu.open{inset:70px 0 0;max-height:calc(100dvh - 70px)}
+.tabs{overflow-x:auto;scrollbar-width:none}
+@media(max-width:360px){.tab{min-width:56px;font-size:11px}.tab span{white-space:nowrap}}
