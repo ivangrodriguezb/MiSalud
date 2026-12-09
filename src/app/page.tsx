@@ -138,7 +138,7 @@ export default function LandingPage() {
     <main className="landing lx">
       <div className="lx-progress" style={{ width: `${progreso}%` }} aria-hidden="true" />
 
-      <header className={`lx-header${scrolled ? " is-scrolled" : ""}`}>
+      <header className={`lx-header${scrolled ? " is-scrolled" : ""}${menu ? " menu-abierto" : ""}`}>
         <div className="lx-header-in">
           <Link href="/" className="landing-brand" aria-label="Mi Salud, inicio" onClick={() => setMenu(false)}>
             <span className="marca-ico lx-logo"><Icon name="salud" /></span>
@@ -157,18 +157,19 @@ export default function LandingPage() {
             <span /><span /><span />
           </button>
         </div>
-        <div id="lx-menu" className={`lx-menu${menu ? " open" : ""}`} hidden={!menu}>
-          {secciones.map((s, i) => (
-            <a key={s.id} href={`#${s.id}`} onClick={() => setMenu(false)} style={{ animationDelay: `${i * 0.05}s` }}>
-              {s.t}<Icon name="abrir" size={18} />
-            </a>
-          ))}
-          <div className="lx-menu-cta">
-            <Link className="btn btn-principal full" href="/app" onClick={() => setMenu(false)}>Abrir la app</Link>
-            <Link className="btn btn-secundario full" href="/login?modo=crear" onClick={() => setMenu(false)}>Crear mi cuenta</Link>
-          </div>
-        </div>
       </header>
+        <div id="lx-menu" className={`lx-menu${menu ? " open" : ""}`} hidden={!menu}>
+        {secciones.map((s, i) => (
+          <a key={s.id} href={`#${s.id}`} onClick={() => setMenu(false)} style={{ animationDelay: `${i * 0.05}s` }}>
+            {s.t}<Icon name="abrir" size={18} />
+          </a>
+        ))}
+        <div className="lx-menu-cta">
+          <Link className="btn btn-principal full" href="/app" onClick={() => setMenu(false)}>Abrir la app</Link>
+          <Link className="btn btn-secundario full" href="/login?modo=crear" onClick={() => setMenu(false)}>Crear mi cuenta</Link>
+        </div>
+      </div>
+
 
       {/* HERO */}
       <section className="lx-hero">

@@ -978,3 +978,7 @@ html[data-tema="oscuro"] .sos-fila:hover{background:#1f2c18}
 .lx-creador-links a:hover{text-decoration:underline}
 .creditos{margin-top:18px;padding-top:14px;border-top:1px solid var(--borde);font-size:13px;color:var(--tinta2);text-align:center;line-height:1.6}
 .creditos a{color:var(--accion);font-weight:650}
+.lx-menu.open{z-index:70}
+.lx-header.menu-abierto{background:#f8fbf1;box-shadow:0 1px 0 var(--borde)}
+.lx-header.menu-abierto .landing-brand{color:var(--oceano)!important}
+.lx-header.menu-abierto .lx-burger span{background:var(--oceano)!important}
