@@ -44,7 +44,7 @@ export default function Perfil() {
         <Fila href="/perfil/notificaciones" titulo="Notificaciones" sub="Push, correo, antelación y horario de silencio" />
         <Fila href="/perfil/accesibilidad" titulo="Accesibilidad" sub="Texto grande, contraste, movimiento" />
         <Fila href="/perfil/privacidad" titulo="Privacidad y datos" sub="Exportar o eliminar tu cuenta" />
-        <Fila href="/integraciones/google" titulo="Google Calendar" sub="Sincronización de eventos" />
+        <Fila href="/integraciones/google" titulo="Calendario del celular" sub="Google Calendar, iPhone u Outlook" />
         <Fila href="/historial" titulo="Historial médico" sub="Antecedentes y consultas" />
       </div></Seccion>
       <Btn variant="neutro" full onClick={salir} disabled={cerrando}>{cerrando ? "Cerrando sesión…" : "Cerrar sesión"}</Btn>

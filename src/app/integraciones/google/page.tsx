@@ -1,19 +1,48 @@
 "use client";
+import { useState } from "react";
 import { Shell } from "@/components/Shell";
-import { Aviso, Btn, Cargando, Tarjeta, Titulo } from "@/components/ui";
+import { Aviso, Btn, Cargando, Tarjeta, Titulo, Vacio } from "@/components/ui";
 import { useLoad } from "@/lib/hooks";
-import { getSupabase } from "@/lib/supabase";
+import { usePerfilActivo } from "@/lib/active-profile";
+import { hoy } from "@/lib/format";
+import type { Cita } from "@/lib/agenda";
+import { descargarIcs, enlaceGoogleCalendar } from "@/lib/calendario-export";
+import { fechaCorta } from "@/lib/format";
 
-type IntegracionGoogle = { conectada: boolean; email: string | null };
-export default function Google() {
-  const { data, recargar } = useLoad(async (sb) => (await sb.from("integraciones_google").select("*").maybeSingle()).data as IntegracionGoogle | null);
-  async function desconectar() { const sb = getSupabase(); const { data: { user } } = await sb.auth.getUser(); await sb.from("integraciones_google").upsert({ user_id: user!.id, conectada: false, email: null, conectada_en: null }); recargar(); }
-  if (!data) return <Shell titulo="Google Calendar" back="/perfil"><Cargando /></Shell>;
+export default function CalendarioExterno() {
+  const { perfilActivoId } = usePerfilActivo();
+  const [listo, setListo] = useState("");
+  const { data, loading } = useLoad(async (sb) => {
+    if (!perfilActivoId) return [] as Cita[];
+    const { data, error } = await sb.from("citas").select("*").eq("perfil_id", perfilActivoId)
+      .in("estado", ["programada", "confirmada"]).gte("fecha", hoy()).order("fecha").order("hora");
+    if (error) throw new Error(error.message);
+    return (data ?? []) as Cita[];
+  }, perfilActivoId ?? "sin-perfil");
+
   return (
-    <Shell titulo="Google Calendar" back="/perfil">
-      <Titulo eyebrow="Integraciones" titulo="Google Calendar" texto="Sincroniza tus citas con tu calendario." />
-      <Tarjeta><strong>Privacidad</strong><span className="sub">Solo se compartirá la fecha, hora y un título genérico (“Cita médica”). Nunca diagnósticos ni medicamentos.</span></Tarjeta>
-      {data.conectada ? (<><Aviso titulo="Conectado" texto={data.email ?? ""} /><Btn variant="peligro" full onClick={desconectar}>Desconectar</Btn></>) : <Btn full href="/integraciones/google/autorizar">Conectar con Google</Btn>}
+    <Shell titulo="Calendario del celular" back="/perfil">
+      <Titulo eyebrow="Integraciones" titulo="Lleva tus citas a tu calendario" texto="Agrega tus próximas citas a Google Calendar, al calendario del iPhone o a Outlook. Es gratis y no necesitas conectar ninguna cuenta." />
+      <Tarjeta><strong>Privacidad</strong><span className="sub">En tu calendario solo aparece “Cita médica”, la fecha, la hora y el lugar. Nunca diagnósticos ni medicamentos.</span></Tarjeta>
+      {loading && <Cargando />}
+      {data && data.length === 0 && <Vacio icono="cita" titulo="No tienes citas próximas" texto="Cuando registres una cita, podrás agregarla a tu calendario desde aquí o desde el detalle de la cita." />}
+      {data && data.length > 0 && (
+        <>
+          <Btn full icon="cita" onClick={() => { descargarIcs(data); setListo("Se descargó el archivo. Ábrelo y elige tu calendario para importar las citas."); }}>
+            Descargar todas ({data.length}) para mi calendario
+          </Btn>
+          {listo && <Aviso titulo="Listo" texto={listo} />}
+          <p className="sub">O agrégalas una por una a Google Calendar:</p>
+          <div className="lista">
+            {data.map((c) => (
+              <a key={c.id} className="fila" href={enlaceGoogleCalendar(c)} target="_blank" rel="noopener noreferrer">
+                <div className="fila-t"><strong>{c.motivo || "Cita médica"}</strong><span>{fechaCorta(c.fecha)} · {c.hora?.slice(0, 5)} · {c.medico}</span></div>
+                <span className="badge badge-verde">Agregar a Google</span>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
     </Shell>
   );
 }

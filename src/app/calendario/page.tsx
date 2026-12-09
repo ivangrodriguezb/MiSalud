@@ -65,7 +65,7 @@ export default function Calendario() {
         {dia.map((x) => <Fila key={x.key} href={x.href} titulo={`${x.hora ? x.hora + " · " : ""}${x.titulo}`} sub={x.sub} estado={x.estado || x.tipo} />)}
         {data && !dia.length && <Vacio titulo="Sin eventos este día" icono="cita" />}
       </div>
-      <div className="grupo grid2"><Btn href="/citas/nueva" icon="anadir">Nueva cita</Btn><Btn variant="secundario" href="/integraciones/google">Google Calendar</Btn></div>
+      <div className="grupo grid2"><Btn href="/citas/nueva" icon="anadir">Nueva cita</Btn><Btn variant="secundario" href="/integraciones/google" icon="cita">Pasar a mi calendario</Btn></div>
     </Shell>
   );
 }

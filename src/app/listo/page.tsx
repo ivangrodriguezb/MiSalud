@@ -39,12 +39,6 @@ function Contenido() {
     return null;
   }, `${tipo}:${id}:${perfilActivoId ?? ""}`);
 
-  if (tipo === "google") return (
-    <Shell titulo="Google conectado" back="/perfil">
-      <Aviso titulo="Google Calendar conectado" texto="La cita de ejemplo ya se puede ver en ambos calendarios." />
-      <Btn full href="/integraciones/google">Gestionar permisos</Btn>
-    </Shell>
-  );
   if (!data) return <Shell titulo="Listo"><Cargando /></Shell>;
 
   const cfg: Record<string, { t: string; eyebrow: string; titulo: string; texto: string; ok: string; botones: React.ReactNode }> = {

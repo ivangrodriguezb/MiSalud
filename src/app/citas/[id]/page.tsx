@@ -2,6 +2,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Shell } from "@/components/Shell";
+import { descargarIcs, enlaceGoogleCalendar } from "@/lib/calendario-export";
 import { Badge, Btn, Cargando, Modal, Tarjeta, tonoEstado } from "@/components/ui";
 import { useLoad } from "@/lib/hooks";
 import { getSupabase } from "@/lib/supabase";
@@ -41,6 +42,8 @@ export default function Detalle() {
         {c.documento_path && <Btn variant="secundario" icon="documento" onClick={verDoc}>Ver documento adjunto</Btn>}
       </Tarjeta>
       {c.estado === "programada" && <Btn variant="neutro" full onClick={confirmar} icon="confirmar">Confirmar asistencia</Btn>}
+      <a className="btn btn-secundario full" href={enlaceGoogleCalendar(c)} target="_blank" rel="noopener noreferrer">Agregar a Google Calendar</a>
+      <Btn variant="neutro" full icon="cita" onClick={() => descargarIcs([c], "cita-mi-salud.ics")}>Descargar para iPhone u Outlook</Btn>
       <Btn variant="secundario" full href={`/citas/${id}/editar`}>Editar o reprogramar</Btn>
       <Btn variant="secundario" full href={`/citas/${id}/resultados`}>Registrar resultados</Btn>
       <Btn variant="peligro" full onClick={() => setModal(true)}>Eliminar cita</Btn>
