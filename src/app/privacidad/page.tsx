@@ -25,6 +25,7 @@ export default function AvisoPrivacidad() {
 
       <h2>5. Dónde se guarda y cómo se protege</h2>
       <p>La información se almacena en servicios de nube de Supabase y Vercel, cuyos servidores pueden estar fuera de Colombia (por ejemplo, en Estados Unidos). Cada cuenta solo puede ver sus propios datos gracias a controles de acceso, las conexiones van cifradas y los documentos se guardan en almacenamiento privado. Ningún servicio en internet tiene riesgo cero, pero aplicamos medidas razonables para proteger tu información.</p>
+      <p><b>Estadísticas de uso.</b> Contamos las visitas a las páginas de forma anónima, sin cookies y sin guardar tu dirección de internet: solo registramos la página, el tipo de dispositivo y de qué sitio llegaste, con una huella que cambia cada día y no permite identificarte. El administrador ve cuántas cuentas existen, cuándo se crearon y cuántos registros tiene cada una, pero no el contenido de tu información de salud.</p>
 
       <h2>6. Tus derechos</h2>
       <p>Como titular puedes conocer, actualizar y corregir tus datos; pedir prueba de la autorización; saber cómo se han usado; revocar la autorización o pedir que se supriman; acceder a ellos de forma gratuita y presentar quejas ante la Superintendencia de Industria y Comercio (SIC). Muchos de estos derechos los ejerces tú mismo dentro de la app: puedes editar tus datos, exportar tu historial y eliminar tu cuenta desde Perfil → Privacidad y datos.</p>

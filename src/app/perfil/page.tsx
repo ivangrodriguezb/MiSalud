@@ -1,10 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { Btn, Cargando, Fila, Seccion, Tarjeta, Titulo, Vacio } from "@/components/ui";
 import { useLoad } from "@/lib/hooks";
 import { getSupabase } from "@/lib/supabase";
+import { esAdmin } from "@/lib/admin";
 import { edad } from "@/lib/format";
 import { usePerfilActivo } from "@/lib/active-profile";
 
@@ -13,6 +14,8 @@ export default function Perfil() {
   const router = useRouter();
   const [cerrando, setCerrando] = useState(false);
   const { perfiles, perfilActivo, loading, error } = usePerfilActivo();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => { getSupabase().auth.getSession().then(({ data }) => setAdmin(esAdmin(data.session?.user))).catch(() => {}); }, []);
   const fam = useLoad(async (sb) => (await sb.from("perfiles_familiares").select("id,nombre,parentesco,es_titular").order("created_at")).data as Familiar[] | null);
   async function salir() {
     setCerrando(true);
@@ -41,6 +44,7 @@ export default function Perfil() {
         <div className="lista">{fam.data?.map((f) => <Fila key={f.id} icono="perfil" href={`/perfil/familia/${f.id}`} titulo={f.nombre} sub={f.es_titular ? "Titular de la cuenta" : f.parentesco ?? "Familiar"} />)}</div>
       </Seccion>
       <Seccion titulo="Ajustes"><div className="lista">
+        {admin && <Fila icono="grafica" href="/admin" titulo="Administración" sub="Registros, visitas y estado de la app" />}
         <Fila icono="aviso" href="/perfil/notificaciones" titulo="Preferencias de notificaciones" sub="Avisos en el celular, horarios y silencio" />
         <Fila icono="texto" href="/perfil/accesibilidad" titulo="Accesibilidad" sub="Tamaño de texto, contraste y movimiento" />
         <Fila icono="seguridad" href="/perfil/privacidad" titulo="Privacidad y datos" sub="Exportar o eliminar tu cuenta" />

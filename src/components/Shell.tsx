@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "./Icon";
-import { supabaseConfigurado } from "@/lib/supabase";
+import { getSupabase, supabaseConfigurado } from "@/lib/supabase";
+import { esAdmin } from "@/lib/admin";
 import { usePerfilActivo } from "@/lib/active-profile";
 import { usePrefs } from "@/lib/prefs";
 
@@ -30,6 +31,11 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
   const { prefs, setPrefs } = usePrefs();
   const [themeEffect, setThemeEffect] = useState<{ mode: "day" | "night"; x: string; y: string } | null>(null);
   const themeTimer = useRef<number | null>(null);
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    if (!supabaseConfigurado()) return;
+    getSupabase().auth.getSession().then(({ data }) => setAdmin(esAdmin(data.session?.user))).catch(() => {});
+  }, []);
   const alternarTema = (event: React.MouseEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const mode = prefs.tema_oscuro ? "day" : "night";
@@ -58,6 +64,11 @@ export function Shell({ children, titulo, back, acciones, bare }: { children: Re
               <Icon name={t.icon} size={20} />{t.label}
             </Link>
           ))}
+          {admin && (
+            <Link href="/admin" className={`side-link side-sec side-admin${path.startsWith("/admin") ? " act-sec" : ""}`}>
+              <Icon name="grafica" size={20} />Administración
+            </Link>
+          )}
         </nav>
         <Link href="/perfil" className="side-usuario"><Icon name="perfil" size={20} /><span><b>{perfilActivo?.nombre ?? "Mi perfil"}</b><small>Perfil activo</small></span></Link>
       </aside>

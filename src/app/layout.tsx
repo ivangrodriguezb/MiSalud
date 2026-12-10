@@ -5,6 +5,7 @@ import "./globals.css";
 import { PrefsProvider } from "@/lib/prefs";
 import { PerfilActivoProvider } from "@/lib/active-profile";
 import { PwaUpdater } from "@/components/PwaUpdater";
+import { ContadorVisitas } from "@/components/ContadorVisitas";
 
 export const metadata: Metadata = {
   title: { default: "Mi Salud | Organiza tu salud", template: "%s | Mi Salud" },
@@ -32,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await headers();
   return (
     <html lang="es" data-texto="normal" data-contraste="normal" data-movimiento="normal">
-      <body><PrefsProvider><PerfilActivoProvider><PwaUpdater />{children}</PerfilActivoProvider></PrefsProvider><Analytics /></body>
+      <body><PrefsProvider><PerfilActivoProvider><PwaUpdater /><ContadorVisitas />{children}</PerfilActivoProvider></PrefsProvider><Analytics /></body>
     </html>
   );
 }

@@ -1093,3 +1093,46 @@ html[data-movimiento="reducido"] .h3d,html[data-movimiento="reducido"] .h3d-chip
 .extra-fila{display:grid;grid-template-columns:1fr 130px 52px;gap:8px;align-items:center}
 .extra-fila select,.extra-fila input{min-height:52px}
 @media (max-width:420px){.extra-fila{grid-template-columns:1fr 110px 48px}}
+
+/* Aviso para activar notificaciones en el Inicio */
+.aviso-push{display:flex;align-items:center;gap:14px;background:#fff3c4;border:2px solid #ffd23f;color:#3d2f00;border-radius:18px;padding:14px 16px;margin:4px 0 16px;text-decoration:none}
+.aviso-push b{display:block;font-size:17px;color:#133d31}.aviso-push small{font-size:14px;color:#5b4a10}
+.aviso-push-ico{flex:none;width:44px;height:44px;border-radius:12px;background:#ffd23f;color:#133d31;display:grid;place-items:center}
+.aviso-push>svg:last-child{margin-left:auto;flex:none;color:#133d31}
+
+/* ===== Panel de administración ===== */
+.adm{display:flex;flex-direction:column;gap:18px;padding-bottom:40px}
+.adm-cab h1{font-size:clamp(28px,4vw,40px);color:var(--f-oscuro);margin:2px 0 6px}
+.adm-alerta{display:flex;gap:8px;align-items:center;background:#ffe1de;color:#8a1c14;border-radius:14px;padding:12px 14px;font-weight:600}
+.adm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.adm-kpi{background:var(--card,#fff);border-radius:18px;padding:16px;box-shadow:0 2px 10px #133d3112;display:flex;flex-direction:column;gap:2px}
+.adm-kpi p{font-size:14px;color:var(--tinta2);margin:8px 0 0}.adm-kpi b{font-size:34px;line-height:1.1;color:var(--f-oscuro)}.adm-kpi small{font-size:13px;color:var(--tinta2)}
+.adm-kpi-ico{width:38px;height:38px;border-radius:12px;background:#e9f8cf;color:#205d48;display:grid;place-items:center}
+.adm-card{background:var(--card,#fff);border-radius:20px;padding:18px;box-shadow:0 2px 10px #133d3112;min-width:0}
+.adm-card h2{font-size:19px;color:var(--f-oscuro);margin:0 0 12px}
+.adm-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.adm-serie{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:18px}
+.adm-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;position:relative;min-width:0}
+.adm-col i{display:block;width:100%;max-width:34px;min-height:3px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#acf52f,#3fbf8a)}
+.adm-col-n{font-size:12px;font-weight:700;color:var(--f-oscuro)}
+.adm-col em{position:absolute;top:0;font-style:normal;font-size:11px;font-weight:800;background:#205d48;color:#acf52f;border-radius:8px;padding:1px 5px}
+.adm-col small{font-size:12px;color:var(--tinta2)}
+.adm-barras{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.adm-barras li{display:grid;grid-template-columns:minmax(90px,38%) 1fr 34px;gap:10px;align-items:center;font-size:15px}
+.adm-barras li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-barras i{display:block;height:12px;border-radius:8px;background:linear-gradient(90deg,#3fbf8a,#acf52f)}
+.adm-barras b{text-align:right;color:var(--f-oscuro)}
+.adm-vacio{display:block!important;color:var(--tinta2)}
+.adm-estado{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.adm-estado li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;padding:10px 12px;border-radius:12px;background:#eef8e4}
+.adm-estado li.ojo{background:#fff3c4}
+.adm-estado li b{margin-left:auto}.adm-estado li small{flex-basis:100%;color:#6b5512}
+.adm-tabla-wrap{overflow-x:auto;margin:0 -6px}
+.adm-tabla{width:100%;border-collapse:collapse;font-size:14px;min-width:860px}
+.adm-tabla th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--tinta2);padding:8px 6px;border-bottom:2px solid #e3ecdc}
+.adm-tabla td{padding:10px 6px;border-bottom:1px solid #edf2e8;vertical-align:top}
+.adm-tag{margin-left:6px;font-size:11px;font-weight:800;background:#acf52f;color:#133d31;border-radius:6px;padding:2px 6px}
+.adm-links{display:flex;flex-wrap:wrap;gap:10px}
+.adm-links a{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:2px solid #d5dfd0;color:var(--f-oscuro);font-weight:600;text-decoration:none}
+.adm-links a:hover{border-color:#205d48;background:#f6faf2}
+html[data-tema="oscuro"] .adm-kpi,html[data-tema="oscuro"] .adm-card{background:#1b2a22}
