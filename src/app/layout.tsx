@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { PrefsProvider } from "@/lib/prefs";
 import { PerfilActivoProvider } from "@/lib/active-profile";
@@ -25,10 +27,12 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#19351f" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Leer el código único obliga a armar cada página al momento, para que Next.js lo ponga en sus scripts.
+  await headers();
   return (
     <html lang="es" data-texto="normal" data-contraste="normal" data-movimiento="normal">
-      <body><PrefsProvider><PerfilActivoProvider><PwaUpdater />{children}</PerfilActivoProvider></PrefsProvider></body>
+      <body><PrefsProvider><PerfilActivoProvider><PwaUpdater />{children}</PerfilActivoProvider></PrefsProvider><Analytics /></body>
     </html>
   );
 }

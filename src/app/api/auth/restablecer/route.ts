@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin, supabaseDeSesion } from "@/lib/supabase-server";
 import { clientIp, isSameOrigin, readJson } from "@/lib/server-security";
 import { PASSWORD_MIN_LENGTH, passwordProblem } from "@/lib/password-policy";
+import { contrasenaFiltrada } from "@/lib/contrasena-filtrada";
 
 export const dynamic = "force-dynamic";
 const schema = z.object({ password: z.string().min(PASSWORD_MIN_LENGTH).max(256) }).strict();
@@ -18,6 +19,9 @@ export async function POST(request: NextRequest) {
   }
   if (passwordProblem(parsed.data.password)) {
     return NextResponse.json({ error: "Elige una contraseña menos común de al menos 10 caracteres." }, { status: 400, headers: noStore });
+  }
+  if (await contrasenaFiltrada(parsed.data.password)) {
+    return NextResponse.json({ error: "Esa contraseña apareció en filtraciones de internet. Elige otra diferente para proteger tu cuenta." }, { status: 400, headers: noStore });
   }
 
   const client = await supabaseDeSesion();

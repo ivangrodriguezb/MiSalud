@@ -27,7 +27,10 @@ export default function RestablecerContrasena() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      if (!response.ok) setError("El enlace pudo vencer. Solicita uno nuevo e inténtalo otra vez.");
+      if (!response.ok) {
+        const r = await response.json().catch(() => ({})) as { error?: string };
+        setError(response.status === 400 && r.error ? r.error : "El enlace pudo vencer. Solicita uno nuevo e inténtalo otra vez.");
+      }
       else setDone(true);
     } catch {
       setError("No pudimos actualizar la contraseña. Solicita un enlace nuevo e inténtalo otra vez.");

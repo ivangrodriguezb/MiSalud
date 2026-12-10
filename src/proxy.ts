@@ -1,7 +1,44 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const SUPABASE_ORIGEN = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : "https://*.supabase.co";
+
+/** Política de contenido con un código único (nonce) por visita: solo corren los scripts de la propia app. */
+function politicaContenido(nonce: string) {
+  const dev = process.env.NODE_ENV !== "production";
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: blob: ${SUPABASE_ORIGEN}`,
+    "font-src 'self' data:",
+    `connect-src 'self' ${SUPABASE_ORIGEN} https://*.supabase.co wss://*.supabase.co`,
+    "media-src 'self' blob:",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https://accounts.google.com " + SUPABASE_ORIGEN,
+    "frame-ancestors 'none'",
+    ...(dev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+}
+
 export async function proxy(request: NextRequest) {
+  const nonce = btoa(crypto.randomUUID());
+  const csp = politicaContenido(nonce);
+  const respuesta = await revisar(request, nonce, csp);
+  respuesta.headers.set("Content-Security-Policy", csp);
+  return respuesta;
+}
+
+function seguir(request: NextRequest, nonce: string, csp: string) {
+  const headers = new Headers(request.headers);
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", csp);
+  return NextResponse.next({ request: { headers } });
+}
+
+async function revisar(request: NextRequest, nonce: string, csp: string) {
   const pathname = request.nextUrl.pathname;
   const isLogin = pathname.startsWith("/login");
   const isPublic = pathname === "/"
@@ -11,19 +48,19 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) {
-    if (isPublic) return NextResponse.next();
+    if (isPublic) return seguir(request, nonce, csp);
     const redirect = NextResponse.redirect(new URL("/login", request.url));
     redirect.headers.set("Cache-Control", "no-store");
     return redirect;
   }
 
-  let response = NextResponse.next({ request });
+  let response = seguir(request, nonce, csp);
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list: { name: string; value: string; options: CookieOptions }[]) => {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = seguir(request, nonce, csp);
         list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },

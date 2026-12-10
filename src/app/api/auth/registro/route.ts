@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseDeSesion } from "@/lib/supabase-server";
 import { isSameOrigin, readJson } from "@/lib/server-security";
 import { PASSWORD_MIN_LENGTH, passwordProblem } from "@/lib/password-policy";
+import { contrasenaFiltrada } from "@/lib/contrasena-filtrada";
 
 export const dynamic = "force-dynamic";
 const schema = z.object({
@@ -47,6 +48,9 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "No pudimos crear la cuenta. Revisa los datos e inténtalo de nuevo." }, { status: 400, headers: noStore });
   if (passwordProblem(parsed.data.password)) {
     return NextResponse.json({ error: "No pudimos crear la cuenta. Elige una contraseña menos común." }, { status: 400, headers: noStore });
+  }
+  if (await contrasenaFiltrada(parsed.data.password)) {
+    return NextResponse.json({ error: "Esa contraseña apareció en filtraciones de internet. Elige otra diferente para proteger tu cuenta." }, { status: 400, headers: noStore });
   }
 
   const { data, error } = await (await supabaseDeSesion()).auth.signUp({
