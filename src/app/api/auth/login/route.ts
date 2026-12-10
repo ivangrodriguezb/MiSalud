@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseAdmin, supabaseDeSesion } from "@/lib/supabase-server";
@@ -19,14 +20,19 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "No pudimos iniciar sesión. Revisa tus datos e inténtalo de nuevo." }, { status: 400, headers: noStore });
 
   const ip = clientIp(request);
+  // Huella del correo (no se guarda el correo): frena ataques a una misma cuenta aunque cambien de dirección de internet.
+  const emailHash = createHash("sha256").update(parsed.data.email.trim().toLowerCase()).digest("hex");
   if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const admin = supabaseAdmin();
     const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-    const query = admin.from("auditoria").select("id", { count: "exact", head: true })
-      .eq("evento", "login_failed").gte("fecha", since);
-    if (ip) query.eq("ip", ip);
-    const { count } = await query;
-    if ((count ?? 0) >= 10) {
+    const [porCuenta, porIp] = await Promise.all([
+      admin.from("auditoria").select("id", { count: "exact", head: true })
+        .eq("evento", "login_failed").eq("email_hash", emailHash).gte("fecha", since),
+      ip
+        ? admin.from("auditoria").select("id", { count: "exact", head: true }).eq("evento", "login_failed").eq("ip", ip).gte("fecha", since)
+        : Promise.resolve({ count: 0 }),
+    ]);
+    if ((porCuenta.count ?? 0) >= 5 || (porIp.count ?? 0) >= 10) {
       return NextResponse.json({ error: "No pudimos iniciar sesión. Inténtalo más tarde." }, { status: 429, headers: noStore });
     }
   }
@@ -38,6 +44,7 @@ export async function POST(request: NextRequest) {
       await supabaseAdmin().from("auditoria").insert({
         evento: "login_failed",
         ip,
+        email_hash: emailHash,
         user_agent: request.headers.get("user-agent")?.slice(0, 500) ?? null,
       });
     }
