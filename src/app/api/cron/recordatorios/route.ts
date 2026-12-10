@@ -27,7 +27,12 @@ type Reminder = {
   isMedication: boolean;
   path: string;
   takeUrl?: string;
+  /** Hora exacta en que se debe avisar (avisos adicionales de cita y aviso principal elegido en la cita). */
+  deliverAt?: Date;
 };
+
+const MINUTOS_AVISO: Record<string, number> = { "En el momento": 0, "5 minutos antes": 5, "15 minutos antes": 15, "30 minutos antes": 30, "1 día antes": 1440 };
+const hora12 = (h: string) => { const [hh, mm] = h.split(":").map(Number); return `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, "0")} ${hh < 12 ? "a. m." : "p. m."}`; };
 
 function isAuthorized(request: NextRequest) {
   const expected = process.env.CRON_SECRET;
@@ -120,8 +125,8 @@ async function enviarRecordatorios(request: NextRequest) {
   const today = bogotaDate(now);
   const tomorrow = addDays(today, 1);
   const [appointments, medications] = await Promise.all([
-    admin.from("citas").select("id,user_id,perfil_id,medico,fecha,hora")
-      .gte("fecha", today).lte("fecha", tomorrow).in("estado", ["programada", "confirmada"]),
+    admin.from("citas").select("id,user_id,perfil_id,medico,fecha,hora,recordatorio,recordatorios_extra")
+      .gte("fecha", today).lte("fecha", addDays(tomorrow, 1)).in("estado", ["programada", "confirmada"]),
     admin.from("medicamentos").select("id,user_id,perfil_id,nombre,dosis,unidad,horarios,fecha_inicio,fecha_fin")
       .eq("activo", true).lte("fecha_inicio", tomorrow)
       .or(`fecha_fin.is.null,fecha_fin.gte.${today}`),
@@ -134,15 +139,36 @@ async function enviarRecordatorios(request: NextRequest) {
   for (const appointment of appointments.data ?? []) {
     const eventAt = colombiaTime(appointment.fecha, appointment.hora);
     if (!eventAt) continue;
+    const horaCita = hora12(String(appointment.hora).slice(0, 5));
+    const conQuien = appointment.medico ? ` con ${appointment.medico}` : "";
+    const minutos = MINUTOS_AVISO[appointment.recordatorio as string];
     events.push({
       userId: appointment.user_id,
       profileId: appointment.perfil_id,
       eventKey: `cita:${appointment.id}`,
       eventAt,
-      detail: `Tienes una cita médica${appointment.medico ? ` con ${appointment.medico}` : ""}.`,
+      detail: `Tienes una cita médica${conQuien} a las ${horaCita}.`,
       isMedication: false,
       path: `/citas/${appointment.id}`,
+      ...(minutos !== undefined ? { deliverAt: new Date(eventAt.getTime() - minutos * 60_000) } : {}),
     });
+    const extras = Array.isArray(appointment.recordatorios_extra) ? appointment.recordatorios_extra.slice(0, 5) : [];
+    for (const extra of extras as { dia?: number; hora?: string }[]) {
+      if (typeof extra?.hora !== "string" || !/^\d{2}:\d{2}$/.test(extra.hora)) continue;
+      const fechaAviso = extra.dia === -1 ? addDays(appointment.fecha, -1) : appointment.fecha;
+      const avisoAt = colombiaTime(fechaAviso, extra.hora);
+      if (!avisoAt || avisoAt > eventAt) continue;
+      events.push({
+        userId: appointment.user_id,
+        profileId: appointment.perfil_id,
+        eventKey: `cita:${appointment.id}:aviso:${extra.dia === -1 ? "antes" : "dia"}:${extra.hora}`,
+        eventAt: avisoAt,
+        deliverAt: avisoAt,
+        detail: `${extra.dia === -1 ? "Mañana" : "Hoy"} tienes cita médica${conQuien} a las ${horaCita}.`,
+        isMedication: false,
+        path: `/citas/${appointment.id}`,
+      });
+    }
   }
   for (const medication of medications.data ?? []) {
     for (const date of [today, tomorrow]) {
@@ -191,7 +217,7 @@ async function enviarRecordatorios(request: NextRequest) {
   for (const event of events) {
     const preference = preferences.get(event.userId);
     if (!preference) continue;
-    const deliverAt = makeReminderTime(event.eventAt, preference);
+    const deliverAt = event.deliverAt ?? makeReminderTime(event.eventAt, preference);
     if (!deliverAt || deliverAt > event.eventAt || now.getTime() < deliverAt.getTime() || now.getTime() - deliverAt.getTime() > 5 * 60_000) continue;
     const channels = [
       ...(preference.push_habilitado && pushReady ? ["push" as const] : []),

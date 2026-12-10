@@ -1081,3 +1081,15 @@ html[data-movimiento="reducido"] .h3d,html[data-movimiento="reducido"] .h3d-chip
 .lx .lx-nav{gap:2px}.lx .lx-nav a{padding:8px 10px;letter-spacing:.07em}
 .lx .lx-header-cta{gap:10px;flex:none}
 @media (max-width:1280px){.lx .lx-nav a{font-size:11.5px;padding:8px 8px}}
+/* Botón de Google en el acceso */
+.btn-google{background:#fff;color:#1f2d26;border:2px solid #d5dfd0;gap:10px}
+.btn-google:hover{border-color:#205d48;background:#f6faf2}
+.btn-google.deshabilitado{opacity:.55;cursor:not-allowed}
+.login-o{display:flex;align-items:center;gap:12px;color:var(--tinta2);font-size:14px}
+.login-o::before,.login-o::after{content:"";flex:1;height:1px;background:#d5dfd0}
+/* Avisos adicionales de una cita */
+.extras{display:flex;flex-direction:column;gap:10px}
+.extras-cab b{font-size:18px;color:var(--f-oscuro)}
+.extra-fila{display:grid;grid-template-columns:1fr 130px 52px;gap:8px;align-items:center}
+.extra-fila select,.extra-fila input{min-height:52px}
+@media (max-width:420px){.extra-fila{grid-template-columns:1fr 110px 48px}}

@@ -39,7 +39,10 @@ export default function Detalle() {
         <p className="sub">{c.medico}{c.especialidad ? ` · ${c.especialidad}` : ""}</p>
         {c.institucion && <p className="sub">{c.institucion}{c.direccion ? ` · ${c.direccion}` : ""}</p>}
         <div><Badge tono={tonoEstado(estadoCita[c.estado])}>{estadoCita[c.estado]}</Badge></div>
-        <p className="sub">Recordatorio: {c.recordatorio}</p>
+        <p className="sub">Aviso principal: {c.recordatorio}</p>
+        {(c.recordatorios_extra ?? []).length > 0 && (
+          <p className="sub">Avisos adicionales: {(c.recordatorios_extra ?? []).map((x) => `${x.dia === -1 ? "el día anterior" : "el mismo día"} a las ${x.hora}`).join(" · ")}</p>
+        )}
         {c.observaciones && <p className="sub">Observaciones: {c.observaciones}</p>}
         {c.documento_path && <Btn variant="secundario" icon="documento" onClick={verDoc}>Ver documento adjunto</Btn>}
       </Tarjeta>
