@@ -115,7 +115,7 @@ export default function NotificacionesPerfil() {
       const saveSubscription = await fetch("/api/notificaciones/suscripcion", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(serialized),
+        body: JSON.stringify({ endpoint: serialized.endpoint, keys: serialized.keys }),
       });
       if (!saveSubscription.ok) throw new Error(await responseError(saveSubscription, "No se pudo registrar este dispositivo."));
       const next = { ...preferences, push_habilitado: true };

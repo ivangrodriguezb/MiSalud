@@ -1136,3 +1136,4 @@ html[data-movimiento="reducido"] .h3d,html[data-movimiento="reducido"] .h3d-chip
 .adm-links a{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:2px solid #d5dfd0;color:var(--f-oscuro);font-weight:600;text-decoration:none}
 .adm-links a:hover{border-color:#205d48;background:#f6faf2}
 html[data-tema="oscuro"] .adm-kpi,html[data-tema="oscuro"] .adm-card{background:#1b2a22}
+.lx-cta-login{margin-top:14px;font-size:16px;opacity:.9}.lx-cta-login a{color:#ffe46a;font-weight:700}

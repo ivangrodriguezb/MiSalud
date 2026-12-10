@@ -10,7 +10,9 @@ const subscriptionSchema = z.object({
   keys: z.object({
     p256dh: z.string().min(1).max(200),
     auth: z.string().min(1).max(200),
-  }).strict(),
+  }),
+  // Los navegadores incluyen este dato (casi siempre null); se acepta y se ignora.
+  expirationTime: z.number().nullable().optional(),
 }).strict();
 const deleteSchema = z.object({ endpoint: z.string().url().max(2048) }).strict();
 

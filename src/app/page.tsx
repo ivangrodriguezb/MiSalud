@@ -152,7 +152,7 @@ export default function LandingPage() {
           </nav>
           <div className="lx-header-cta">
             <Link className="lx-link-login" href="/login">Iniciar sesión</Link>
-            <Link className="btn btn-principal lx-btn-sm" href="/app">Abrir la app <Icon name="externo" size={18} /></Link>
+            <Link className="btn btn-principal lx-btn-sm" href="/login?modo=crear">Crear cuenta gratis</Link>
           </div>
           <button className={`lx-burger${menu ? " open" : ""}`} aria-label={menu ? "Cerrar menú" : "Abrir menú"} aria-expanded={menu} aria-controls="lx-menu" onClick={() => setMenu(!menu)}>
             <span /><span /><span />
@@ -166,8 +166,8 @@ export default function LandingPage() {
           </a>
         ))}
         <div className="lx-menu-cta">
-          <Link className="btn btn-principal full" href="/app" onClick={() => setMenu(false)}>Abrir la app</Link>
-          <Link className="btn btn-secundario full" href="/login?modo=crear" onClick={() => setMenu(false)}>Crear mi cuenta</Link>
+          <Link className="btn btn-principal full" href="/login?modo=crear" onClick={() => setMenu(false)}>Crear cuenta gratis</Link>
+          <Link className="btn btn-secundario full" href="/login" onClick={() => setMenu(false)}>Ya tengo cuenta</Link>
         </div>
       </div>
 
@@ -182,7 +182,7 @@ export default function LandingPage() {
             <p className="lx-lead">Organiza tus <b>citas</b>, <b>medicamentos</b> y <b>registros de salud</b>, y los de tu familia, en un solo lugar. Sabes qué toca hoy y llegas organizado a cada consulta.</p>
             <div className="lx-actions">
               <Link className="h3d-cta" href="/login?modo=crear"><span>Empieza gratis hoy</span><i><Icon name="derecha" size={22} /></i></Link>
-              <Link className="btn lx-btn-ghost lx-btn-lg" href="/app">Abrir la app</Link>
+              <Link className="btn lx-btn-ghost lx-btn-lg" href="/login">Ya tengo cuenta</Link>
             </div>
             <a className="lx-guia-link" href="#instalar"><Icon name="abajo" size={16} /> Cómo agregar el acceso</a>
           </div>
@@ -312,9 +312,6 @@ export default function LandingPage() {
             </li>
           ))}
         </ol>
-        <div className="lx-center" data-reveal>
-          <Link className="btn btn-principal lx-btn-lg" href="/login?modo=crear">Empezar ahora <Icon name="derecha" size={18} /></Link>
-        </div>
       </section>
 
       {/* PRIVACIDAD */}
@@ -392,11 +389,11 @@ export default function LandingPage() {
         <Image className="h3d h3d-cta-corazon" src="/3d/corazon.webp" alt="" width={200} height={200} aria-hidden="true" />
         <Image className="h3d h3d-cta-celular" src="/3d/celular.webp" alt="" width={170} height={200} aria-hidden="true" />
         <h2>Tu salud, más a mano.</h2>
-        <p>Abre Mi Salud desde tu navegador. Si aún no tienes cuenta, créala en un minuto.</p>
+        <p>Crea tu cuenta gratis en un minuto y empieza con tu primera cita o medicamento.</p>
         <div className="lx-actions lx-center">
-          <Link className="btn btn-principal lx-btn-lg" href="/app">Abrir la app <Icon name="externo" size={18} /></Link>
-          <Link className="btn lx-btn-ghost lx-btn-lg" href="/login?modo=crear">Crear mi cuenta</Link>
+          <Link className="h3d-cta" href="/login?modo=crear"><span>Crear mi cuenta gratis</span><i><Icon name="derecha" size={22} /></i></Link>
         </div>
+        <p className="lx-cta-login">¿Ya tienes cuenta? <Link href="/login">Inicia sesión</Link></p>
       </section>
 
       <footer className="lx-footer">
@@ -404,7 +401,6 @@ export default function LandingPage() {
           <div className="lx-footer-about">
             <Link href="/" className="landing-brand"><span className="marca-ico lx-logo"><Icon name="salud" /></span><span>Mi Salud</span></Link>
             <p>Mi Salud te ayuda a organizar tu información y la de tu familia. No sustituye a un profesional de la salud.</p>
-            <Link className="btn btn-principal lx-btn-sm" href="/app">Abrir la app <Icon name="externo" size={18} /></Link>
           </div>
           <nav className="lx-footer-col" aria-label="Producto">
             <strong>Producto</strong>
