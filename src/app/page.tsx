@@ -3,35 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
+import { CineScroll } from "@/components/CineScroll";
 
-type Funcion = { id: string; titulo: string; corto: string; texto: string; puntos: string[]; icono: IconName; color: string; demo: { etiqueta: string; titulo: string; filas: [string, string][] } };
 
-const funciones: Funcion[] = [
-  { id: "citas", titulo: "Citas médicas", corto: "Nunca más una cita olvidada", icono: "cita", color: "lima",
-    texto: "Crea, edita y confirma citas. Adjunta documentos y registra resultados e indicaciones para tenerlos a mano en la próxima consulta.",
-    puntos: ["Fecha, hora, médico y lugar", "Resultados e indicaciones de cada cita", "Estado: programada, confirmada o realizada"],
-    demo: { etiqueta: "PRÓXIMA CITA", titulo: "Control de medicina general", filas: [["Mañana", "9:00 a. m."], ["Profesional", "Dra. Pérez"], ["Estado", "Confirmada"]] } },
-  { id: "medicamentos", titulo: "Medicamentos", corto: "Cada dosis, a su hora", icono: "dosis", color: "coral",
-    texto: "Organiza horarios y dosis, marca cada toma u omisión y revisa existencias e historial. Mira de un vistazo qué llevas del día.",
-    puntos: ["Dosis, unidad y horarios", "Marca cada toma u omisión", "Aviso cuando quedan pocas existencias"],
-    demo: { etiqueta: "HOY", titulo: "Tus dosis del día", filas: [["08:00", "Tomada"], ["14:00", "Tomada"], ["20:00", "Pendiente"]] } },
-  { id: "mediciones", titulo: "Mi salud", corto: "Tus números, con contexto", icono: "medicion", color: "turquesa",
-    texto: "Registra presión arterial, glucosa, peso, saturación, temperatura y pulso. Consulta su evolución en gráficas fáciles de leer.",
-    puntos: ["6 tipos de medición", "Gráficas de evolución", "Fecha y hora de cada registro"],
-    demo: { etiqueta: "PRESIÓN ARTERIAL", titulo: "Última semana", filas: [["Lunes", "118/78"], ["Miércoles", "121/80"], ["Viernes", "117/76"]] } },
-  { id: "calendario", titulo: "Calendario", corto: "Todo tu mes en una vista", icono: "inicio", color: "sol",
-    texto: "Consulta el mes, la semana o el día. Identifica cada tipo de evento por su color y anticipa lo que viene sin buscar entre papeles y chats.",
-    puntos: ["Vista por mes, semana y día", "Colores por tipo de evento", "Lo próximo siempre arriba"],
-    demo: { etiqueta: "DICIEMBRE", titulo: "Esta semana", filas: [["Lun 15", "Laboratorio"], ["Mié 17", "Cita cardiología"], ["Vie 19", "Control de peso"]] } },
-  { id: "historial", titulo: "Historial médico", corto: "Tus antecedentes, ordenados", icono: "documento", color: "lima",
-    texto: "Reúne alergias, condiciones, cirugías, consultas y tratamientos. Exporta el historial con contraseña y llega a cada consulta con la información lista.",
-    puntos: ["Alergias y condiciones", "Cirugías, consultas y tratamientos", "Exportación protegida con contraseña"],
-    demo: { etiqueta: "MI HISTORIAL", titulo: "Antecedentes", filas: [["Alergias", "Registradas"], ["Cirugías", "1 registro"], ["Resultados", "3 documentos"]] } },
-  { id: "familia", titulo: "Perfiles familiares", corto: "Cuida a los tuyos desde tu cuenta", icono: "perfil", color: "coral",
-    texto: "Organiza la información de salud de tu familia en perfiles separados. Cada perfil tiene sus propias citas, medicamentos y mediciones, y cambias entre ellos con un toque.",
-    puntos: ["Perfiles separados por persona", "Cambia de perfil en un toque", "Ideal para cuidadores"],
-    demo: { etiqueta: "VIENDO A", titulo: "Mamá", filas: [["Citas", "2 este mes"], ["Medicamentos", "3 activos"], ["Última presión", "Ayer"]] } },
-];
 
 const pasos = [
   { n: "1", t: "Crea tu cuenta", d: "Nombre, correo y contraseña. Toma menos de un minuto." },
@@ -60,7 +34,6 @@ const secciones = [
 export default function LandingPage() {
   const [menu, setMenu] = useState(false);
   const [activa, setActiva] = useState("");
-  const [funcion, setFuncion] = useState(0);
   const [progreso, setProgreso] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const deviceRef = useRef<HTMLDivElement>(null);
@@ -132,8 +105,6 @@ export default function LandingPage() {
     event.currentTarget.style.setProperty("--tilt-x", "0deg");
     event.currentTarget.style.setProperty("--tilt-y", "0deg");
   }
-
-  const f = funciones[funcion];
 
   return (
     <main className="landing lx">
@@ -263,38 +234,7 @@ export default function LandingPage() {
       </section>
 
       {/* FUNCIONES */}
-      <section className="lx-section lx-funciones" id="funciones">
-        <div className="lx-heading" data-reveal>
-          <p className="eyebrow">01 / Qué puedes hacer</p>
-          <h2>Todo lo importante, en un solo lugar.</h2>
-          <p>Consulta lo que necesitas sin buscar entre papeles, notas y calendarios. Toca cada función para ver cómo funciona.</p>
-        </div>
-        <div className="lx-explorer" data-reveal>
-          <div className="lx-tabs" role="tablist" aria-label="Funciones de Mi Salud">
-            {funciones.map((fn, i) => (
-              <button key={fn.id} role="tab" id={`tab-${fn.id}`} aria-selected={funcion === i} aria-controls="lx-panel"
-                className={`lx-tab ${fn.color}${funcion === i ? " on" : ""}`} onClick={() => setFuncion(i)}>
-                <span className="lx-tab-ico"><Icon name={fn.icono} size={20} /></span>
-                <span className="lx-tab-txt"><b>{fn.titulo}</b><small>{fn.corto}</small></span>
-              </button>
-            ))}
-          </div>
-          <div className={`lx-panel ${f.color}`} id="lx-panel" role="tabpanel" aria-labelledby={`tab-${f.id}`} key={f.id}>
-            <div className="lx-panel-copy">
-              <span className="lx-panel-ico"><Icon name={f.icono} size={26} /></span>
-              <h3>{f.titulo}</h3>
-              <p>{f.texto}</p>
-              <ul>{f.puntos.map((p) => <li key={p}><Icon name="confirmar" size={16} />{p}</li>)}</ul>
-            </div>
-            <div className="lx-panel-demo" aria-hidden="true">
-              <p className="device-eyebrow">{f.demo.etiqueta}</p>
-              <strong>{f.demo.titulo}</strong>
-              {f.demo.filas.map(([a, b]) => <div key={a} className="lx-demo-row"><span>{a}</span><b>{b}</b></div>)}
-            </div>
-          </div>
-        </div>
-        <p className="feature-footnote"><Icon name="confirmar" size={16} /> Consulta tus avisos y recordatorios dentro de Mi Salud.</p>
-      </section>
+      <CineScroll />
 
       {/* CÓMO FUNCIONA */}
       <section className="lx-section" id="como-funciona">
