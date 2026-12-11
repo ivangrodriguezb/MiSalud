@@ -61,6 +61,17 @@ export function CineScroll() {
     return () => { window.removeEventListener("scroll", pedir); window.removeEventListener("resize", pedir); cancelAnimationFrame(raf); };
   }, []);
 
+  function mover(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    e.currentTarget.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  }
+  function soltar(e: React.PointerEvent<HTMLDivElement>) {
+    e.currentTarget.style.setProperty("--mx", "0");
+    e.currentTarget.style.setProperty("--my", "0");
+  }
+
   function irA(i: number) {
     const el = ref.current;
     if (!el) return;
@@ -72,13 +83,18 @@ export function CineScroll() {
   const f = FICHAS[idx];
   return (
     <section ref={ref} className="cine" id="funciones" aria-label="Funciones de Mi Salud">
-      <div ref={pin} className="cine-pin" data-ficha={idx}>
+      <div ref={pin} className="cine-pin" data-ficha={idx} onPointerMove={mover} onPointerLeave={soltar}>
+        <ol className="sr-only">
+          {FICHAS.map((x) => <li key={x.clave}><b>{x.clave}:</b> {x.titulo} {x.texto}</li>)}
+        </ol>
         <div className="cine-palabra" aria-hidden="true"><span key={f.palabra}>{f.palabra}</span></div>
 
         <div className="cine-texto">
           <p className="cine-num"><b>{String(idx + 1).padStart(2, "0")}</b> / {String(FICHAS.length).padStart(2, "0")} <span>{f.clave}</span></p>
-          <h2 key={`t${idx}`}>{f.titulo}</h2>
-          <p key={`d${idx}`} className="cine-desc">{f.texto}</p>
+          <h2 key={`t${idx}`} aria-hidden="true">
+            {f.titulo.split(" ").map((w, j) => <span key={j} className="cine-palabra-t" style={{ animationDelay: `${j * 0.06}s` }}>{w}</span>)}
+          </h2>
+          <p key={`d${idx}`} className="cine-desc" aria-hidden="true">{f.texto}</p>
           <Link className="h3d-cta cine-cta" href="/login?modo=crear"><span>Crear cuenta gratis</span><i><Icon name="derecha" size={22} /></i></Link>
         </div>
 
@@ -86,9 +102,11 @@ export function CineScroll() {
           <div className="cine-halo" aria-hidden="true" />
           {FICHAS.map((x, i) => (
             <div key={x.clave} className={`cine-prota${i === idx ? " act" : i < idx ? " paso" : ""}${x.img.length > 1 ? " doble" : ""}`} aria-hidden={i !== idx}>
+              <span className="cine-obj">
               {x.img.map((src, j) => (
-                <Image key={src} src={src} alt={j === 0 ? x.alt : ""} width={520} height={520} sizes="(max-width: 640px) 70vw, 420px" />
+                <Image key={src} src={src} alt={j === 0 ? x.alt : ""} width={520} height={520} sizes="(max-width: 640px) 70vw, 420px" loading={Math.abs(i - idx) <= 1 ? "eager" : "lazy"} decoding="async" />
               ))}
+              </span>
             </div>
           ))}
           {VUELO.map((v, j) => {
@@ -114,6 +132,8 @@ export function CineScroll() {
           ))}
         </nav>
 
+        <div className="cine-puntos" aria-hidden="true">{FICHAS.map((x, i) => <i key={x.clave} className={i === idx ? "act" : ""} />)}</div>
+        {idx === FICHAS.length - 1 && <Link className="h3d-cta cine-cta-cel" href="/login?modo=crear"><span>Crear cuenta gratis</span><i><Icon name="derecha" size={22} /></i></Link>}
         <div className="cine-barra" aria-hidden="true"><i /></div>
         <p className="cine-pista" aria-hidden="true"><Icon name="abajo" size={16} />Baja para ver la siguiente</p>
       </div>

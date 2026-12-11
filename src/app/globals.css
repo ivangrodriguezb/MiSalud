@@ -1214,3 +1214,45 @@ html[data-movimiento="reducido"] .cine-pin *,html[data-movimiento="reducido"] .c
 .cine-palabra span{opacity:.45}
 .cine-prota.doble img{max-width:52%;max-height:100%}
 @media (max-width:760px){.cine-palabra{padding-bottom:22svh}.cine-prota.doble img{max-width:56%}}
+/* --- Pulido del scroll cinematográfico --- */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.cine-pin{--mx:0;--my:0}
+.cine-palabra-t{display:inline-block;animation:cineSube .55s cubic-bezier(.2,.9,.25,1.15) both}
+.cine-texto h2{animation:none}
+/* profundidad con el mouse: el protagonista se mueve poco, lo que vuela se mueve más */
+.cine-escena{transform:translate(calc(var(--mx) * 18px),calc(var(--my) * 14px));transition:transform .25s ease-out}
+.cine-part{margin-left:calc(var(--mx) * 46px * var(--s));margin-top:calc(var(--my) * 40px * var(--s));transition:margin .3s ease-out}
+.cine-palabra span{margin-left:calc(var(--mx) * -30px)}
+/* plataforma iluminada y sombra en el piso */
+.cine-piso{position:absolute;left:50%;bottom:4%;width:min(62%,380px);height:64px;transform:translateX(-50%);z-index:0}
+.cine-piso::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acento) 55%,transparent),transparent);filter:blur(6px);animation:cinePiso 3s ease-in-out infinite}
+.cine-piso i{position:absolute;left:12%;right:12%;top:38%;height:22px;border-radius:50%;background:#0a2a1d;opacity:.28;filter:blur(8px);animation:cineSombra 5s ease-in-out infinite}
+@keyframes cinePiso{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes cineSombra{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.82);opacity:.2}}
+.cine-prota{z-index:1}
+/* puntos de avance (celular) y botón final */
+.cine-puntos{display:none}
+.cine-cta-cel{display:none}
+@media (max-width:760px){
+  .cine-puntos{display:flex;gap:8px;position:absolute;left:20px;bottom:60px;z-index:3}
+  .cine-puntos i{width:8px;height:8px;border-radius:99px;background:color-mix(in srgb,var(--tinta) 30%,transparent);transition:width .3s,background .3s}
+  .cine-puntos i.act{width:26px;background:var(--acento)}
+  .cine-cta-cel{display:flex;position:absolute;left:20px;right:20px;bottom:86px;z-index:5;animation:cineSube .5s ease both}
+  .cine-pista{left:auto;right:20px;transform:none;bottom:56px}
+  .cine-piso{bottom:2%}
+}
+/* celulares lentos o con ahorro de datos: menos movimiento */
+@media (max-width:760px) and (prefers-reduced-data:reduce){.cine-part{display:none}}
+@media (hover:none){.cine-escena{transform:none;transition:none}.cine-part,.cine-palabra span{margin:0}}
+.cine-palabra-t{margin-right:.24em}
+.cine-obj{position:relative;display:flex;align-items:flex-end;justify-content:center;max-width:100%;max-height:100%}
+.cine-obj img{max-width:100%!important;max-height:min(56svh,500px)}
+.cine-prota.doble .cine-obj img{max-width:50%!important}
+/* plataforma iluminada y sombra pegadas al protagonista */
+.cine-obj::before{content:"";position:absolute;left:8%;right:8%;bottom:-6%;height:46px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acento) 60%,transparent),transparent);filter:blur(6px);z-index:-1;animation:cinePiso 3s ease-in-out infinite}
+.cine-obj::after{content:"";position:absolute;left:20%;right:20%;bottom:-2%;height:20px;border-radius:50%;background:#0a2a1d;opacity:.3;filter:blur(8px);z-index:-1;animation:cineSombra 5s ease-in-out infinite}
+@media (max-width:760px){
+  .cine-obj img{max-height:40svh}
+  .cine-cta-cel{width:auto}
+}
+@media (max-width:760px){.cine-escena .cine-part:nth-last-of-type(-n+2){display:none}}
