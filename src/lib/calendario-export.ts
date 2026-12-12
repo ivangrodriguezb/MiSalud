@@ -14,14 +14,17 @@ function inicioFin(c: Cita) {
 }
 
 const local = (f: Date) => `${f.getFullYear()}${pad(f.getMonth() + 1)}${pad(f.getDate())}T${pad(f.getHours())}${pad(f.getMinutes())}00`;
-const escapar = (t: string) => t.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const escapar = (t: string) => t.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+/** Una cita puede llevar el nombre de la persona de la familia a la que pertenece. */
+export type CitaExport = Cita & { para?: string };
+const tituloCita = (c: CitaExport) => (c.para ? `Cita médica de ${c.para}` : "Cita médica");
 const lugar = (c: Cita) => [c.institucion, c.direccion].filter(Boolean).join(", ");
 
-export function enlaceGoogleCalendar(c: Cita) {
+export function enlaceGoogleCalendar(c: CitaExport) {
   const { inicio, fin } = inicioFin(c);
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: "Cita médica",
+    text: tituloCita(c),
     dates: `${local(inicio)}/${local(fin)}`,
     ctz: "America/Bogota",
     details: "Recordatorio creado desde Mi Salud.",
@@ -31,7 +34,7 @@ export function enlaceGoogleCalendar(c: Cita) {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export function archivoIcs(citas: Cita[]) {
+export function archivoIcs(citas: CitaExport[]) {
   const ahora = new Date();
   const stamp = `${ahora.getUTCFullYear()}${pad(ahora.getUTCMonth() + 1)}${pad(ahora.getUTCDate())}T${pad(ahora.getUTCHours())}${pad(ahora.getUTCMinutes())}00Z`;
   const eventos = citas.map((c) => {
@@ -43,13 +46,13 @@ export function archivoIcs(citas: Cita[]) {
       `DTSTAMP:${stamp}`,
       `DTSTART;TZID=America/Bogota:${local(inicio)}`,
       `DTEND;TZID=America/Bogota:${local(fin)}`,
-      "SUMMARY:Cita médica",
+      `SUMMARY:${escapar(tituloCita(c))}`,
       l ? `LOCATION:${escapar(l)}` : "",
       "DESCRIPTION:Recordatorio creado desde Mi Salud.",
       "BEGIN:VALARM",
       "TRIGGER:-PT1H",
       "ACTION:DISPLAY",
-      "DESCRIPTION:Cita médica en 1 hora",
+      `DESCRIPTION:${escapar(tituloCita(c))} en 1 hora`,
       "END:VALARM",
       "END:VEVENT",
     ].filter(Boolean).join("\r\n");
@@ -57,7 +60,7 @@ export function archivoIcs(citas: Cita[]) {
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mi Salud//ES", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Mi Salud", ...eventos, "END:VCALENDAR"].join("\r\n");
 }
 
-export function descargarIcs(citas: Cita[], nombre = "mi-salud-citas.ics") {
+export function descargarIcs(citas: CitaExport[], nombre = "mi-salud-citas.ics") {
   const blob = new Blob([archivoIcs(citas)], { type: "text/calendar;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

@@ -1256,3 +1256,26 @@ html[data-movimiento="reducido"] .cine-pin *,html[data-movimiento="reducido"] .c
   .cine-cta-cel{width:auto}
 }
 @media (max-width:760px){.cine-escena .cine-part:nth-last-of-type(-n+2){display:none}}
+
+/* Calendario de la familia */
+.cal-familia{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.cal-personas{display:flex;flex-wrap:wrap;gap:8px}
+.cal-persona{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid #d5dfd0;background:var(--card,#fff);color:var(--tinta,#1f2d26);font-size:16px;font-weight:700;cursor:pointer;opacity:.55;transition:opacity .2s,border-color .2s,background .2s}
+.cal-persona i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.cal-persona small{font-size:11px;font-weight:800;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:#e9f8cf;color:#205d48}
+.cal-persona.on{opacity:1;border-color:var(--c,#205d48);background:color-mix(in srgb,var(--c,#205d48) 10%,var(--card,#fff))}
+.cal-persona.todos{opacity:.8}.cal-persona.todos.on{opacity:1;border-color:#205d48;background:#e9f8cf;color:#133d31}
+.cal-persona:focus-visible{outline:3px solid #acf52f;outline-offset:2px}
+.cal-item{position:relative}
+.cal-item[style] .fila{border-left:6px solid var(--c);padding-left:10px}
+.cal .puntos i{width:7px;height:7px}
+/* Hoy en la familia (Inicio) */
+.hoy-familia{background:var(--card,#fff);border-radius:20px;padding:16px 18px;box-shadow:0 2px 10px #133d3112;margin:0 0 16px}
+.hoy-familia-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.hoy-familia-cab h2{display:flex;align-items:center;gap:8px;font-size:19px;margin:0;color:var(--f-oscuro)}
+.hoy-familia-cab a{font-weight:700;color:#205d48;font-size:15px}
+.hoy-familia ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hoy-familia li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c) 8%,transparent);border-left:6px solid var(--c)}
+.hoy-familia li i{display:none}
+.hoy-familia li b{display:block;font-size:17px}.hoy-familia li span{font-size:15px;color:var(--tinta2)}
+html[data-tema="oscuro"] .hoy-familia{background:#1b2a22}

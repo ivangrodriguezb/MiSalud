@@ -88,6 +88,42 @@ export function useAgendaData() {
   };
 }
 
+/** Agenda de TODA la familia: citas, medicamentos, tomas y eventos de todos los perfiles de la cuenta. */
+export function useAgendaFamilia() {
+  const result = useLoad(async (sb) => {
+    const [c, m, t, e] = await Promise.all([
+      sb.from("citas").select("*").order("fecha").order("hora"),
+      sb.from("medicamentos").select("*").order("nombre"),
+      sb.from("tomas").select("*"),
+      sb.from("eventos").select("*").order("fecha"),
+    ]);
+    const err = c.error || m.error || t.error || e.error;
+    if (err) throw new Error(err.message);
+    return {
+      citas: (c.data ?? []) as Cita[],
+      meds: (m.data ?? []) as Medicamento[],
+      tomas: (t.data ?? []) as Toma[],
+      eventos: (e.data ?? []) as Evento[],
+    };
+  }, "familia");
+  useEffect(() => {
+    const sb = getSupabase();
+    let canal: ReturnType<typeof sb.channel> | null = null;
+    let vivo = true;
+    sb.auth.getSession().then(({ data }) => {
+      const uid = data.session?.user.id;
+      if (!uid || !vivo) return;
+      canal = sb.channel(`agenda-familia-${uid}`);
+      for (const tabla of ["citas", "medicamentos", "tomas", "eventos"]) {
+        canal.on("postgres_changes", { event: "*", schema: "public", table: tabla, filter: `user_id=eq.${uid}` }, () => void result.recargar());
+      }
+      canal.subscribe();
+    }).catch(() => {});
+    return () => { vivo = false; if (canal) void sb.removeChannel(canal); };
+  }, [result.recargar]);
+  return result;
+}
+
 export function useUsuario() {
   return useLoad(async (sb) => {
     const { data: { user } } = await sb.auth.getUser();

@@ -192,6 +192,16 @@ async function enviarRecordatorios(request: NextRequest) {
   }
 
   if (!events.length) return NextResponse.json({ ok: true, procesados: 0 }, { headers: noStore });
+  // Nombre de cada persona de la familia, para que el aviso diga de quién es (p. ej. "Sofía: ...").
+  const perfilIds = [...new Set(events.map((event) => event.profileId).filter(Boolean))];
+  const perfilesR = perfilIds.length
+    ? await admin.from("perfiles_familiares").select("id,nombre,es_titular").in("id", perfilIds)
+    : { data: [] as { id: string; nombre: string; es_titular: boolean }[] };
+  const deQuien = new Map((perfilesR.data ?? []).filter((p) => !p.es_titular).map((p) => [p.id, String(p.nombre).split(" ")[0]]));
+  for (const event of events) {
+    const n = event.profileId ? deQuien.get(event.profileId) : undefined;
+    if (n) event.detail = `${n}: ${event.detail.replace(/\b[Tt]ienes\b/, (m) => (m[0] === "T" ? "Tiene" : "tiene")).replace(/^Es hora de/, "Es hora de darle")}`;
+  }
   const userIds = [...new Set(events.map((event) => event.userId))];
   const [preferencesResult, subscriptionsResult, profilesResult] = await Promise.all([
     admin.from("preferencias").select("user_id,push_habilitado,correo_habilitado,mostrar_detalles_notificacion,anticipacion_minutos,silencio_desde,silencio_hasta").in("user_id", userIds),

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { AvisoActivarPush } from "@/components/AvisoActivarPush";
+import { HoyFamilia } from "@/components/HoyFamilia";
 import { Shell } from "@/components/Shell";
 import { Btn, Cargando, ErrorMsg, Seccion, Tarjeta } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -66,6 +67,7 @@ export default function Inicio() {
         <Btn variant="neutro" href="/perfil" icon="perfil">Mi perfil</Btn>
       </div>
       <AvisoActivarPush />
+      <HoyFamilia />
 
       {vacio && (
         <Tarjeta className="azul">
