@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { CineScroll } from "@/components/CineScroll";
+import { MovimientoPortada, Palabras } from "@/components/MovimientoPortada";
 
 
 
@@ -34,7 +35,7 @@ const secciones = [
 export default function LandingPage() {
   const [menu, setMenu] = useState(false);
   const [activa, setActiva] = useState("");
-  const [progreso, setProgreso] = useState(0);
+  const barraRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const deviceRef = useRef<HTMLDivElement>(null);
 
@@ -67,7 +68,7 @@ export default function LandingPage() {
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        setProgreso(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+        if (barraRef.current) barraRef.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
         setScrolled(window.scrollY > 12);
         const device = deviceRef.current;
         if (device && !reduceMotion()) {
@@ -108,7 +109,8 @@ export default function LandingPage() {
 
   return (
     <main className="landing lx">
-      <div className="lx-progress" style={{ width: `${progreso}%` }} aria-hidden="true" />
+      <MovimientoPortada />
+      <div ref={barraRef} className="lx-progress" aria-hidden="true" />
 
       <header className={`lx-header${scrolled ? " is-scrolled" : ""}${menu ? " menu-abierto" : ""}`}>
         <div className="lx-header-in">
@@ -145,15 +147,17 @@ export default function LandingPage() {
 
       {/* HERO */}
       <section className="lx-hero h3d-hero">
+        <canvas className="mx-aurora" width={160} height={100} aria-hidden="true" />
+        <div className="mx-luz" aria-hidden="true" />
         <div className="lx-blob b1" aria-hidden="true" /><div className="lx-blob b2" aria-hidden="true" /><div className="lx-blob b3" aria-hidden="true" />
         <div className="lx-hero-in">
           <div className="lx-hero-copy">
             <p className="lx-pill"><span className="lx-dot" /> APP WEB DE SALUD PERSONAL</p>
-            <h1 className="h3d-titulo">Tu salud y la de tu familia, <span className="lx-grad">más cerca.</span></h1>
+            <h1 className="h3d-titulo" data-palabras><Palabras texto="Tu salud y la de tu familia," /><span className="lx-grad"><Palabras texto="más cerca." desde={6} /></span></h1>
             <p className="lx-lead">Organiza tus <b>citas</b>, <b>medicamentos</b> y <b>registros de salud</b>, y los de tu familia, en un solo lugar. Sabes qué toca hoy y llegas organizado a cada consulta.</p>
             <div className="lx-actions">
-              <Link className="h3d-cta" href="/login?modo=crear"><span>Empieza gratis hoy</span><i><Icon name="derecha" size={22} /></i></Link>
-              <Link className="btn lx-btn-ghost lx-btn-lg" href="/login">Ya tengo cuenta</Link>
+              <Link className="h3d-cta" data-iman href="/login?modo=crear"><span>Empieza gratis hoy</span><i><Icon name="derecha" size={22} /></i></Link>
+              <Link className="btn lx-btn-ghost lx-btn-lg" data-iman href="/login">Ya tengo cuenta</Link>
             </div>
             <a className="lx-guia-link" href="#instalar"><Icon name="abajo" size={16} /> Cómo agregar el acceso</a>
           </div>
@@ -164,7 +168,10 @@ export default function LandingPage() {
             <Image className="h3d h3d-celular" src="/3d/celular.webp" alt="" width={220} height={260} aria-hidden="true" />
             <Image className="h3d h3d-cuidador" src="/3d/cuidador.webp" alt="Joven cuidador sonriente con su tableta" width={420} height={560} priority />
             <Image className="h3d h3d-abuela" src="/3d/abuela.webp" alt="Abuelita sonriente saludando con su celular" width={420} height={560} priority />
-            <Image className="h3d h3d-corazon" src="/3d/corazon.webp" alt="" width={240} height={240} aria-hidden="true" />
+            <div className="mx-giro" role="button" tabIndex={0} aria-label="Corazón de Mi Salud. Arrástralo o usa las flechas para girarlo">
+              <Image className="h3d h3d-corazon" src="/3d/corazon.webp" alt="" width={240} height={240} aria-hidden="true" />
+              <span className="mx-giro-pista" aria-hidden="true"><Icon name="atras" size={14} />Gíralo<Icon name="derecha" size={14} /></span>
+            </div>
             <div className="lx-float h3d-chip c1" aria-hidden="true"><span className="lx-float-ico sol"><Icon name="cita" size={16} /></span><div><b>Cita de la abuela</b><small>Jueves · 9:00 a. m.</small></div></div>
             <div className="lx-float h3d-chip c2" aria-hidden="true"><span className="lx-float-ico coral"><Icon name="confirmar" size={16} /></span><div><b>Pastilla tomada</b><small>8:00 a. m.</small></div></div>
           </div>
@@ -192,11 +199,11 @@ export default function LandingPage() {
       <section className="lx-section" id="que-es">
         <div className="lx-heading" data-reveal>
           <p className="eyebrow">¿Qué es Mi Salud?</p>
-          <h2>Tu cuaderno de salud, <span className="lx-under">pero inteligente</span>.</h2>
+          <h2 data-palabras><Palabras texto="Tu cuaderno de salud," /><span className="lx-under"><Palabras texto="pero inteligente." desde={4} /></span></h2>
           <p>Fórmulas en el cajón, citas en el chat, resultados en el correo y la presión anotada en un papel. Mi Salud nace para juntar todo eso en un solo lugar, fácil de consultar y siempre contigo.</p>
         </div>
 
-        <div className="lx-compare" data-reveal>
+        <div className="lx-compare" data-reveal data-mx-ver>
           <div className="lx-compare-card antes">
             <p className="lx-tag">Antes</p>
             <ul>
@@ -224,7 +231,7 @@ export default function LandingPage() {
             { e: "manos" as IconName, t: "Para quien cuida", d: "Si acompañas a tus papás, a tu pareja o a tus hijos, maneja sus perfiles desde tu misma cuenta.", c: "coral" },
             { e: "texto" as IconName, t: "Para adultos mayores", d: "Letra grande, alto contraste y botones claros. Se ajusta desde Perfil → Accesibilidad.", c: "turquesa" },
           ].map((a, i) => (
-            <article key={a.t} className={`lx-aud ${a.c}`} data-reveal style={{ transitionDelay: `${i * 0.08}s` }}>
+            <article key={a.t} className={`lx-aud ${a.c}`} data-reveal data-relieve style={{ transitionDelay: `${i * 0.08}s` }}>
               <span className="lx-aud-emoji" aria-hidden="true"><Icon name={a.e} size={26} /></span>
               <h3>{a.t}</h3>
               <p>{a.d}</p>
@@ -240,12 +247,12 @@ export default function LandingPage() {
       <section className="lx-section" id="como-funciona">
         <div className="lx-heading" data-reveal>
           <p className="eyebrow">Cómo funciona</p>
-          <h2>Empieza en 4 pasos.</h2>
+          <h2 data-palabras><Palabras texto="Empieza en 4 pasos." /></h2>
           <p>No necesitas instalar nada ni saber de tecnología.</p>
         </div>
         <ol className="lx-steps">
           {pasos.map((p, i) => (
-            <li key={p.n} className="lx-step" data-reveal style={{ transitionDelay: `${i * 0.1}s` }}>
+            <li key={p.n} className="lx-step" data-reveal data-relieve style={{ transitionDelay: `${i * 0.1}s` }}>
               <span className="lx-step-n">{p.n}</span>
               <h3>{p.t}</h3>
               <p>{p.d}</p>
@@ -258,9 +265,9 @@ export default function LandingPage() {
       <section className="lx-privacy" id="privacidad">
         <div className="lx-privacy-in">
           <div data-reveal>
-            <span className="lx-priv-lock"><Icon name="seguridad" size={24} /></span>
+            <span className="lx-priv-lock" data-mx-ver><Icon name="seguridad" size={24} /></span>
             <p className="eyebrow">02 / Privacidad</p>
-            <h2>Tus datos siguen siendo tuyos.</h2>
+            <h2 data-palabras><Palabras texto="Tus datos siguen siendo tuyos." /></h2>
             <ul className="lx-checks">
               <li><Icon name="confirmar" size={18} />Solo tú puedes acceder a tus propios datos.</li>
               <li><Icon name="confirmar" size={18} />Tus documentos se guardan en almacenamiento privado.</li>
@@ -282,11 +289,11 @@ export default function LandingPage() {
       <section className="lx-section lx-install" id="instalar">
         <div className="lx-heading" data-reveal>
           <p className="eyebrow">03 / Guía de acceso directo</p>
-          <h2>Mi Salud, a un toque.</h2>
+          <h2 data-palabras><Palabras texto="Mi Salud, a un toque." /></h2>
           <p>Agrega Mi Salud a la pantalla de inicio de tu celular para volver sin buscarla en el navegador.</p>
         </div>
         <div className="install-platforms">
-          <article className="install-platform" data-reveal>
+          <article className="install-platform" data-reveal data-relieve>
             <div className="lx-inst-h"><span className="lima"><Icon name="compartir" size={22} /></span><div><p className="eyebrow">iPhone</p><h3>Safari</h3></div></div>
             <ol className="lx-pasos">
               <li>Abre Mi Salud en Safari.</li>
@@ -294,7 +301,7 @@ export default function LandingPage() {
               <li>Toca <strong>Agregar</strong> para confirmar.</li>
             </ol>
           </article>
-          <article className="install-platform" data-reveal>
+          <article className="install-platform" data-reveal data-relieve>
             <div className="lx-inst-h"><span className="sol"><Icon name="puntos" size={22} /></span><div><p className="eyebrow">Android</p><h3>Chrome</h3></div></div>
             <ol className="lx-pasos">
               <li>Abre Mi Salud en Chrome.</li>
@@ -310,7 +317,7 @@ export default function LandingPage() {
       <section className="lx-section" id="preguntas">
         <div className="lx-heading" data-reveal>
           <p className="eyebrow">Preguntas frecuentes</p>
-          <h2>Lo que más nos preguntan.</h2>
+          <h2 data-palabras><Palabras texto="Lo que más nos preguntan." /></h2>
         </div>
         <div className="lx-faq">
           {preguntas.map((q) => (
@@ -328,10 +335,10 @@ export default function LandingPage() {
         <div className="lx-blob b4" aria-hidden="true" />
         <Image className="h3d h3d-cta-corazon" src="/3d/corazon.webp" alt="" width={200} height={200} aria-hidden="true" />
         <Image className="h3d h3d-cta-celular" src="/3d/celular.webp" alt="" width={170} height={200} aria-hidden="true" />
-        <h2>Tu salud, más a mano.</h2>
+        <h2 data-palabras><Palabras texto="Tu salud, más a mano." /></h2>
         <p>Crea tu cuenta gratis en un minuto y empieza con tu primera cita o medicamento.</p>
         <div className="lx-actions lx-center">
-          <Link className="h3d-cta" href="/login?modo=crear"><span>Crear mi cuenta gratis</span><i><Icon name="derecha" size={22} /></i></Link>
+          <Link className="h3d-cta" data-iman href="/login?modo=crear"><span>Crear mi cuenta gratis</span><i><Icon name="derecha" size={22} /></i></Link>
         </div>
         <p className="lx-cta-login">¿Ya tienes cuenta? <Link href="/login">Inicia sesión</Link></p>
       </section>

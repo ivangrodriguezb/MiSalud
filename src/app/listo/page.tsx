@@ -1,5 +1,6 @@
 "use client";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
+import { lanzarConfeti } from "@/lib/movimiento";
 import { useSearchParams } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { Aviso, Btn, Cargando } from "@/components/ui";
@@ -39,7 +40,15 @@ function Contenido() {
     return null;
   }, `${tipo}:${id}:${perfilActivoId ?? ""}`);
 
-  if (!data) return <Shell titulo="Listo"><Cargando /></Shell>;
+  return <Celebrar listo={Boolean(data)}>{!data ? <Shell titulo="Listo"><Cargando /></Shell> : <Resultado data={data} tipo={tipo} q={q} />}</Celebrar>;
+}
+
+function Celebrar({ listo, children }: { listo: boolean; children: React.ReactNode }) {
+  useEffect(() => { if (listo) { const t = setTimeout(() => lanzarConfeti(), 250); return () => clearTimeout(t); } }, [listo]);
+  return <>{children}</>;
+}
+
+function Resultado({ data, tipo, q }: { data: RegistroListo; tipo: string; q: { get(k: string): string | null } }) {
 
   const cfg: Record<string, { t: string; eyebrow: string; titulo: string; texto: string; ok: string; botones: React.ReactNode }> = {
     cita: { t: "Cita guardada", eyebrow: "Citas médicas", titulo: "Tu cita está programada", ok: "Cita guardada", texto: `${data.fecha && data.hora ? cuando(data.fecha, data.hora) : "Fecha no disponible"} · ${data.medico ?? ""}. Recordatorio: ${data.recordatorio ?? ""}.`, botones: <><Btn full href="/citas">Volver a citas</Btn><Btn full variant="neutro" href="/calendario" icon="cita">Ver calendario</Btn></> },

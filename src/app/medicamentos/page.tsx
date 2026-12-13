@@ -8,6 +8,7 @@ import { Aviso, Btn, Cargando, ErrorMsg, Fila, Seccion, Titulo, Vacio } from "@/
 import { useAgendaData } from "@/lib/hooks";
 import { diasRestantes, necesitaReposicion } from "@/lib/salud-utils";
 import { dosisDelDia } from "@/lib/agenda";
+import { lanzarConfeti } from "@/lib/movimiento";
 import { diaLargo, hoy, parse, hhmm } from "@/lib/format";
 
 export default function Medicamentos() {
@@ -31,7 +32,7 @@ export default function Medicamentos() {
     }
     setMarcando(false);
     setAviso(error ? "No pudimos registrar la toma. Inténtalo de nuevo." : `Listo: dosis de las ${siguiente.hora} marcada como tomada.`);
-    if (!error) void recargar();
+    if (!error) { lanzarConfeti(); void recargar(); }
   }
   const franja = (h: string) => (h < "12:00" ? "de la mañana" : h < "18:00" ? "de la tarde" : "de la noche");
   return (

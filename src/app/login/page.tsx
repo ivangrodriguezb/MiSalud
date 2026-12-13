@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { Btn, Campo, Aviso } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { SinConfig } from "@/components/Shell";
+import { MascotaCorazon } from "@/components/MascotaCorazon";
+import { lanzarConfeti } from "@/lib/movimiento";
 import Link from "next/link";
 import { PASSWORD_MIN_LENGTH, passwordProblem, passwordStrength } from "@/lib/password-policy";
 import { z } from "zod";
@@ -32,6 +34,8 @@ export default function Login() {
   const [acceptedHealth, setAcceptedHealth] = useState(false);
 
   const [google, setGoogle] = useState(false);
+  const [foco, setFoco] = useState<"" | "email" | "pass" | "nombre">("");
+  const [verPass, setVerPass] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -80,10 +84,12 @@ export default function Login() {
           tono: "rojo",
         });
       } else if (modo === "entrar" || result.session) {
+        lanzarConfeti({ cantidad: 90 });
         router.replace("/app");
         router.refresh();
       } else {
         setMsg({ t: "Cuenta creada. Ya puedes iniciar sesión con tu correo y contraseña.", tono: "verde" });
+        lanzarConfeti();
       }
     } catch {
       setMsg({ t: "No pudimos completar la solicitud. Inténtalo de nuevo más tarde.", tono: "rojo" });
@@ -97,15 +103,26 @@ export default function Login() {
       <form className="login" onSubmit={enviar}>
         <SinConfig />
         <Link className="login-volver" href="/"><Icon name="atras" size={16} />Volver al inicio</Link>
-        <span className="marca-ico"><Icon name="salud" size={28} /></span>
+        <MascotaCorazon
+          atento={foco === "email" || foco === "nombre"}
+          mirada={((foco === "nombre" ? nombre : email).length / 28) * 2 - 1}
+          tapar={foco === "pass" && !verPass}
+          espiar={foco === "pass" && verPass}
+          animo={msg?.tono === "rojo" ? "triste" : msg?.tono === "verde" || busy ? "feliz" : "normal"}
+        />
         <div>
           <p className="eyebrow">Acceso seguro</p>
           <h1 style={{ fontSize: 30 }}>Te damos la bienvenida</h1>
           <p className="sub">Cuida tu salud y la de tu familia desde un solo lugar.</p>
         </div>
-        {modo === "crear" && <Campo label="Nombre"><input value={nombre} onChange={(e) => setNombre(e.target.value)} required autoComplete="name" /></Campo>}
-        <Campo label="Correo electrónico"><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></Campo>
-        <Campo label="Contraseña"><input type="password" value={pass} onChange={(e) => setPass(e.target.value)} required minLength={modo === "crear" ? PASSWORD_MIN_LENGTH : 1} autoComplete={modo === "entrar" ? "current-password" : "new-password"} /></Campo>
+        {modo === "crear" && <Campo label="Nombre"><input value={nombre} onChange={(e) => setNombre(e.target.value)} onFocus={() => setFoco("nombre")} onBlur={() => setFoco("")} required autoComplete="name" /></Campo>}
+        <Campo label="Correo electrónico"><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} onFocus={() => setFoco("email")} onBlur={() => setFoco("")} required autoComplete="email" /></Campo>
+        <Campo label="Contraseña">
+          <span className="campo-pass">
+            <input type={verPass ? "text" : "password"} value={pass} onChange={(e) => setPass(e.target.value)} onFocus={() => setFoco("pass")} onBlur={() => setFoco("")} required minLength={modo === "crear" ? PASSWORD_MIN_LENGTH : 1} autoComplete={modo === "entrar" ? "current-password" : "new-password"} />
+            <button type="button" className="ver-pass" onMouseDown={(e) => e.preventDefault()} onClick={() => setVerPass(!verPass)} aria-pressed={verPass}>{verPass ? "Ocultar" : "Mostrar"}</button>
+          </span>
+        </Campo>
         {modo === "crear" && (
           <>
             <div className="aviso aviso-azul" aria-live="polite">
