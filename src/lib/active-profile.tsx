@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
 
 export type PerfilFamiliar = {
@@ -121,6 +122,19 @@ export function PerfilActivoProvider({ children }: { children: React.ReactNode }
       if (profileChannel) void supabase.removeChannel(profileChannel);
     };
   }, [recargarPerfiles]);
+
+  // Al iniciar sesión desde el servidor (correo y contraseña) no llega el aviso SIGNED_IN al navegador.
+  // Si al cambiar de pantalla todavía no hay perfiles cargados, se vuelven a pedir.
+  const pathname = usePathname();
+  const perfilesCargados = perfiles.length > 0;
+  const ultimaRuta = useRef<string | null>(null);
+  useEffect(() => {
+    if (ultimaRuta.current === pathname) return;
+    const primeraVez = ultimaRuta.current === null;
+    ultimaRuta.current = pathname;
+    if (primeraVez || perfilesCargados) return;
+    void recargarPerfiles();
+  }, [pathname, perfilesCargados, recargarPerfiles]);
 
   const seleccionarPerfil = useCallback((id: string) => {
     if (!perfiles.some((profile) => profile.id === id)) return;

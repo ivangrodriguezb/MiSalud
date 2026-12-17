@@ -1,6 +1,5 @@
 "use client";
 import { startTransition, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Btn, Campo, Aviso } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { SinConfig } from "@/components/Shell";
@@ -23,7 +22,6 @@ const signupSchema = credentialsSchema.extend({
 });
 
 export default function Login() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [nombre, setNombre] = useState("");
@@ -85,8 +83,8 @@ export default function Login() {
         });
       } else if (modo === "entrar" || result.session) {
         lanzarConfeti({ cantidad: 90 });
-        router.replace("/app");
-        router.refresh();
+        // Carga completa para que la app lea la sesión nueva y traiga las familias.
+        window.setTimeout(() => window.location.replace("/app"), 450);
       } else {
         setMsg({ t: "Cuenta creada. Ya puedes iniciar sesión con tu correo y contraseña.", tono: "verde" });
         lanzarConfeti();
